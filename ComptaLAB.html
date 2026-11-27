@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entraînement comptable — Cycle complet (version finale)</title>
+<style>
+  :root{
+    --paper:#F7F4EC; --paper-2:#FFFFFF; --ink:#1F2A24; --ink-soft:#5B6660;
+    --rule:#C9C2AD; --rule-strong:#22201A; --accent:#6B4A2B;
+    --ok-bg:#E6EFE1; --ok-text:#3C6B31; --bad-bg:#F7E7E3; --bad-text:#A2402A;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family: Georgia, 'Times New Roman', serif; padding:36px 22px 90px; }
+  .wrap{max-width:1080px;margin:0 auto;}
+  header{ display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--rule-strong); padding-bottom:16px; margin-bottom:18px; flex-wrap:wrap; gap:12px; }
+  h1{ font-size:24px; font-weight:400; margin:0; letter-spacing:0.3px; }
+  header p{ margin:4px 0 0; font-family: Arial, sans-serif; font-size:13px; color:var(--ink-soft); }
+  .toolbar{ display:flex; gap:8px; font-family:Arial, sans-serif; }
+  button{ font-family:Arial, sans-serif; font-size:13px; background:var(--paper-2); border:1px solid var(--rule-strong); color:var(--ink); padding:8px 14px; border-radius:3px; cursor:pointer; }
+  button:hover{background:#EFEADA;}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  button.primary:hover{background:#5A3D22;}
+  button.ghost{border-color:var(--rule);color:var(--ink-soft);}
+  button.small{padding:5px 10px;font-size:12px;}
+  button:disabled{opacity:.35;cursor:not-allowed;}
+
+  /* ---- Stepper ---- */
+  .stepper{ display:flex; flex-wrap:wrap; gap:0; font-family:Arial, sans-serif; margin-bottom:16px; border:1px solid var(--rule); border-radius:6px; overflow:hidden; background:var(--paper-2); }
+  .step-btn{
+    flex:1; min-width:110px; background:none; border:none; border-radius:0; border-right:1px solid var(--rule);
+    padding:10px 8px; font-size:12px; color:var(--ink-soft); cursor:pointer; text-align:center; line-height:1.3;
+  }
+  .step-btn:last-child{border-right:none;}
+  .step-btn .n{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--rule); color:#fff; font-size:10px; font-weight:bold; margin-right:5px; }
+  .step-btn.active{ background:var(--accent); color:#fff; font-weight:bold; }
+  .step-btn.active .n{ background:#fff; color:var(--accent); }
+  .step-btn.done .n{ background:var(--ok-text); }
+  .step-btn:hover:not(.active){ background:#EFEADA; }
+
+  .note{
+    font-family:Arial, sans-serif; font-size:12.5px; color:var(--ink-soft);
+    background:var(--paper-2); border:1px solid var(--rule); border-left:3px solid var(--accent);
+    padding:10px 14px; border-radius:3px; margin-bottom:10px; line-height:1.5;
+  }
+
+  .save-indicator{ font-family:Arial, sans-serif; font-size:11.5px; color:var(--ink-soft); opacity:0; transition:opacity .3s; align-self:center; margin-right:2px; }
+  .save-indicator.visible{ opacity:1; }
+
+  .complete-row{
+    display:flex; justify-content:flex-end; align-items:center; margin-bottom:22px;
+    font-family:Arial, sans-serif; font-size:13px; color:var(--ink-soft);
+  }
+  .complete-row label{ display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .complete-row input[type=checkbox]{ width:15px; height:15px; accent-color:var(--ok-text); cursor:pointer; }
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .step-nav{ display:flex; justify-content:space-between; margin-top:26px; font-family:Arial, sans-serif; }
+
+  /* ---- Journal ---- */
+  .entry{ background:var(--paper-2); border:1px solid var(--rule); border-radius:4px; margin-bottom:22px; overflow:hidden; }
+  .entry-head{ display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--rule); font-family:Arial, sans-serif; }
+  .entry-head .num{ font-size:12px; color:var(--ink-soft); font-weight:bold; letter-spacing:0.5px; }
+  .entry-head input[type=text]{ border:none; border-bottom:1px dashed var(--rule); background:transparent; font-family:Georgia, serif; font-size:15px; padding:2px 4px; color:var(--ink); width:120px; text-align:center; }
+  .entry-head input[type=text]:focus{outline:none;border-bottom:1px solid var(--accent);}
+  .entry-head .spacer{flex:1;}
+
+  table{width:100%;border-collapse:collapse;}
+  thead th{ font-family:Arial, sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--ink-soft); text-align:left; padding:8px 12px; border-bottom:1px solid var(--rule); }
+  thead th.num-col{text-align:right;}
+  tbody td{ padding:0; border-bottom:1px solid #EDE8D8; vertical-align:middle; }
+  tbody tr:last-child td{border-bottom:none;}
+  td .cell{ padding:9px 12px; font-size:15px; min-height:16px; outline:none; }
+  td .cell:focus{background:#FBF8EE;}
+  td .cell:empty:before{ content:attr(data-placeholder); color:var(--ink-soft); opacity:.5; font-style:italic; }
+  td.compte .cell{font-variant-numeric:tabular-nums;}
+  td.libelle .cell{padding-left:12px;}
+  td.num .cell{ text-align:right; font-variant-numeric:tabular-nums; width:100%; }
+  .entry table, .bal-table{ table-layout:fixed; }
+  td.compte .cell{ width:100%; }
+  td.del{width:34px;text-align:center;}
+  td.del button{ border:none;background:none;color:var(--ink-soft); font-size:15px;padding:4px;cursor:pointer; }
+  td.del button:hover{color:var(--bad-text);}
+
+  .entry-foot{ display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:#FBF9F1; border-top:1px solid var(--rule); font-family:Arial, sans-serif; flex-wrap:wrap; gap:8px; }
+  .piece{ display:flex; align-items:center; gap:6px; font-size:13px; font-style:italic; color:var(--ink-soft); }
+  .piece input{ border:none;border-bottom:1px dashed var(--rule);background:transparent; font-family:Georgia,serif;font-style:italic;font-size:13px; padding:2px 4px;color:var(--ink);width:180px; }
+  .piece input:focus{outline:none;border-bottom:1px solid var(--accent);}
+  .totals{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .totals .t{font-size:13px;color:var(--ink-soft);}
+  .totals .t b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .badge{ font-size:11px; font-weight:bold; letter-spacing:0.4px; padding:4px 9px; border-radius:10px; white-space:nowrap; }
+  .badge.ok{background:var(--ok-bg);color:var(--ok-text);}
+  .badge.bad{background:var(--bad-bg);color:var(--bad-text);}
+  .badge.neutral{background:#EDEAE0;color:var(--ink-soft);}
+
+  .addline{ padding:8px 16px 14px; font-family:Arial, sans-serif; }
+  .addline button{font-size:12px;}
+  .footer-actions{ display:flex; justify-content:center; margin-top:14px; }
+
+  /* ---- Grand-livre (comptes en T) ---- */
+  .title-line{ text-align:center; margin-bottom:30px; }
+  .title-line input{ border:none; background:transparent; text-align:center; font-family:Georgia,serif; font-weight:bold; font-size:17px; color:var(--ink); width:380px; padding:4px; outline:none; }
+  .accounts{ display:flex; flex-wrap:wrap; gap:34px 40px; justify-content:center; }
+  .account{ width:280px; }
+  .acc-head{ display:flex; align-items:baseline; justify-content:center; gap:6px; font-weight:bold; font-size:15px; padding-bottom:8px; font-family:Georgia,serif; }
+  .acc-head input{ border:none; background:transparent; font-family:Georgia,serif; font-weight:bold; font-size:15px; text-align:center; outline:none; }
+  .acc-head .num{ width:44px; }
+  .acc-head .name{ width:140px; }
+  .acc-head .dash{ color:var(--ink-soft); }
+  .acc-remove{ border:none;background:none;color:var(--rule); font-size:11px; cursor:pointer; margin-left:6px; }
+  .acc-remove:hover{color:var(--bad-text);}
+  .col-labels{ display:flex; }
+  .col-labels .lbl{ width:50%; display:flex; justify-content:space-between; padding:0 10px; font-family:Arial, sans-serif; font-size:9.5px; text-transform:uppercase; letter-spacing:0.4px; color:var(--ink-soft); opacity:.75; }
+  .t-top{ border-top:1.5px solid var(--rule-strong); }
+  .t-body{ display:flex; min-height:20px; }
+  .t-col{ width:50%; padding:4px 0; }
+  .t-col.debit{ border-right:1.5px solid var(--rule-strong); }
+  .t-row{ position:relative; display:flex; align-items:center; gap:6px; padding:3px 10px; font-size:14px; }
+  .t-row .ref{ outline:none; min-width:20px; }
+  .t-row .amt{ outline:none; margin-left:auto; text-align:right; font-variant-numeric:tabular-nums; }
+  .t-row .ref:empty:before, .t-row .amt:empty:before{ content:attr(data-placeholder); color:var(--ink-soft); opacity:.45; font-style:italic; font-size:12.5px; }
+  .t-row .del{ position:absolute; left:0; top:50%; transform:translateY(-50%); border:none;background:none;color:var(--rule);font-size:9px;cursor:pointer;opacity:0;padding:0 2px; }
+  .t-row:hover .del{opacity:1;}
+  .t-row .del:hover{color:var(--bad-text);}
+  .t-addline{ padding:2px 10px 6px; }
+  .t-addline button{ font-size:11px; padding:3px 8px; color:var(--ink-soft); border-color:var(--rule); }
+  .acc-foot{ display:flex; padding-top:6px; font-family:Georgia,serif; font-size:14px; font-weight:bold; min-height:22px; }
+  .acc-foot .side{ width:50%; text-align:center; }
+  .acc-foot .side.placeholder{ font-family:Arial, sans-serif; font-weight:normal; font-size:10.5px; color:var(--ink-soft); opacity:.6; font-style:italic; }
+
+  /* ---- Two-column ledger (Bilan / Résultat) ---- */
+  .ledger2{ background:var(--paper-2); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
+  .ledger2-head{ display:flex; border-bottom:2px solid var(--rule-strong); }
+  .ledger2-head .side-title{ width:50%; text-align:center; font-weight:bold; font-size:15px; padding:12px 0; font-family:Georgia,serif; letter-spacing:0.5px; }
+  .ledger2-head .side-title.left{ border-right:1.5px solid var(--rule-strong); }
+  .ledger2-body{ display:flex; }
+  .ledger2-col{ width:50%; padding:10px 0; }
+  .ledger2-col.left{ border-right:1.5px solid var(--rule-strong); }
+  .l2-col-labels{ display:flex; gap:8px; padding:0 14px 4px; font-family:Arial, sans-serif; font-size:9.5px; text-transform:uppercase; letter-spacing:0.3px; color:var(--ink-soft); opacity:.75; }
+  .l2-col-labels span:first-child{width:36px;}
+  .l2-col-labels span:nth-child(2){flex:1;}
+  .l2-row{ display:flex; align-items:center; gap:8px; padding:6px 14px; font-size:14.5px; }
+  .l2-row .cpt{ outline:none; width:36px; flex:none; font-variant-numeric:tabular-nums; }
+  .l2-row .lib{ outline:none; flex:1; }
+  .l2-row .amt{ outline:none; text-align:right; font-variant-numeric:tabular-nums; min-width:70px; }
+  .l2-row .cpt:empty:before, .l2-row .lib:empty:before, .l2-row .amt:empty:before{ content:attr(data-placeholder); color:var(--ink-soft); opacity:.45; font-style:italic; }
+  .l2-row{ position:relative; }
+  .l2-row .del{ position:absolute; left:2px; top:50%; transform:translateY(-50%); border:none;background:none;color:var(--rule);font-size:10px;cursor:pointer;opacity:0;padding:0 2px; }
+  .l2-row:hover .del{opacity:1;}
+  .l2-row .del:hover{color:var(--bad-text);}
+  .l2-addline{ padding:4px 14px 10px; }
+  .l2-addline button{ font-size:11px; padding:4px 10px; color:var(--ink-soft); border-color:var(--rule); }
+  .ledger2-foot{ display:flex; border-top:1.5px solid var(--rule-strong); font-family:Georgia,serif; }
+  .ledger2-foot .side{ width:50%; text-align:center; padding:10px 0; font-weight:bold; font-size:14px; }
+  .ledger2-foot .side.left{ border-right:1.5px solid var(--rule-strong); }
+  .ledger2-foot .mini{ font-size:11px; color:var(--ink-soft); font-weight:normal; font-family:Arial,sans-serif; }
+  .status-row{ display:flex; justify-content:center; margin-top:14px; }
+
+  /* ---- Balance table ---- */
+  .bal-table{ width:100%; border-collapse:collapse; background:var(--paper-2); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
+  .bal-table thead th{ background:#FBF9F1; }
+  .bal-table td.cell, .bal-table th{ font-size:14px; }
+  .bal-table tfoot td{ font-family:Arial, sans-serif; font-size:12.5px; font-weight:bold; padding:9px 12px; border-top:2px solid var(--rule-strong); background:#FBF9F1; text-align:right; }
+  .bal-table tfoot td:first-child, .bal-table tfoot td:nth-child(2){text-align:left;}
+
+  .bal-tools{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:12px; font-family:Arial, sans-serif; font-size:13px; color:var(--ink-soft); }
+  .bal-tools label{ display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .bal-tools input[type=checkbox]{ width:15px; height:15px; accent-color:var(--accent); cursor:pointer; }
+  .bal-table.auto td.del button{ display:none; }
+  .bal-table.auto .cell{ cursor:default; }
+
+  /* ---- TVA ---- */
+  .tva-table{ width:100%; border-collapse:collapse; background:var(--paper-2); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
+  .tva-table th{ font-family:Arial, sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-soft); text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule); background:#FBF9F1; }
+  .tva-table td{ padding:0; border-bottom:1px solid #EDE8D8; vertical-align:middle; }
+  .tva-table select{ font-family:Georgia,serif; font-size:14px; border:none; background:transparent; padding:9px 10px; outline:none; width:100%; }
+  .tva-check{ font-family:Arial, sans-serif; font-size:11px; padding:9px 10px; white-space:nowrap; }
+
+  .tva-decl{
+    margin-top:18px; background:var(--paper-2); border:1px solid var(--rule); border-radius:4px;
+    padding:14px 18px;
+  }
+  .tva-decl-title{ font-family:Georgia,serif; font-weight:bold; font-size:15px; margin-bottom:10px; }
+  .tva-decl-refs{ display:flex; gap:24px; flex-wrap:wrap; font-family:Arial, sans-serif; font-size:13px; color:var(--ink-soft); margin-bottom:14px; }
+  .tva-decl-refs b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+  .tva-decl-answer{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-family:Arial, sans-serif; font-size:13px; }
+  .tva-decl-answer select{ font-family:Georgia,serif; font-size:14px; border:1px solid var(--rule); border-radius:3px; padding:6px 8px; }
+  .tva-decl-answer .cell{
+    font-family:Georgia,serif; font-size:15px; border:1px solid var(--rule); border-radius:3px;
+    padding:6px 10px; min-width:110px; text-align:right; outline:none; background:var(--paper);
+  }
+  .tva-decl-answer .cell:empty:before{ content:attr(data-placeholder); color:var(--ink-soft); opacity:.5; font-style:italic; }
+  .tva-decl-answer .cell:focus{ background:#FBF8EE; }
+
+  .footer-actions{ display:flex; justify-content:center; margin-top:14px; }
+
+  @media (max-width:700px){
+    .stepper{flex-direction:column;}
+    .step-btn{border-right:none;border-bottom:1px solid var(--rule);}
+    .account{width:100%;}
+    .title-line input{width:100%;}
+  }
+  @media print{
+    .toolbar, .stepper, .note, .bal-tools, .complete-row, .step-nav, .addline, .footer-actions, td.del, .t-addline, .acc-remove, .t-row .del, .l2-addline, .l2-row .del{display:none !important;}
+    body{background:#fff;padding:0;}
+    .entry, .account{break-inside:avoid;}
+    .panel{display:block !important;margin-bottom:40px;}
+  }
+
+  /* ===== V5 : transitions, options, présentation DCG, notes ===== */
+  button{transition:background .2s,opacity .2s,transform .15s;} button:active{transform:scale(.97);}
+  .step-btn,.badge,.cell{transition:background .25s,color .25s;}
+  .panel.active{display:block;animation:panelIn .35s ease both;}
+  @keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes rowIn{from{opacity:0;transform:translateX(-12px);background:#E6EFE1}to{opacity:1;transform:none}}
+  .panel.flow .l2-row,.panel.flow #balance-body tr,.panel.flow .account,.panel.flow .pr{animation:rowIn .5s ease both;animation-delay:calc(var(--i,0)*35ms);}
+  .opts{display:flex;gap:10px 22px;flex-wrap:wrap;margin-bottom:14px;font-family:Arial,sans-serif;font-size:13px;}
+  .sw{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;background:var(--paper-2);border:1px solid var(--rule);border-radius:20px;padding:6px 14px 6px 8px;}
+  .sw input{display:none;} .sw i{width:30px;height:17px;border-radius:9px;background:var(--rule);position:relative;transition:background .25s;flex:none;}
+  .sw i:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .25s;}
+  .sw input:checked+i{background:var(--ok-text);} .sw input:checked+i:after{transform:translateX(13px);}
+  body.no-totals .totals,body.no-totals .acc-foot,body.no-totals .ledger2-foot,body.no-totals .status-row,body.no-totals .bal-table tfoot,body.no-totals .tva-decl-refs,body.no-totals .ps,body.no-totals .pf,body.no-totals .psum{visibility:hidden;}
+  .panel.locked .cell,.panel.locked [contenteditable],.panel.locked input{pointer-events:none;}
+  .panel.locked button,.panel.locked .l2-addline,.panel.locked .bal-tools,.panel.locked .footer-actions{display:none!important;}
+  .lock-banner{font:12.5px Arial,sans-serif;color:var(--ok-text);background:var(--ok-bg);border-radius:4px;padding:8px 12px;margin-bottom:12px;}
+  .pres{margin-top:26px;background:#fff;border:1px solid var(--rule-strong);padding:18px 22px;font-family:Georgia,serif;}
+  .pres h3{text-align:center;margin:0 0 3px;font-size:16px;}
+  .pres .sub{text-align:center;font:11px Arial,sans-serif;color:var(--ink-soft);margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px;}
+  .pcols{display:flex;border-top:2px solid var(--rule-strong);} .pcol{width:50%;padding:0 14px 8px;} .pcol:first-child{border-right:1.5px solid var(--rule-strong);}
+  .ptitle{text-align:center;font-weight:bold;padding:8px 0;border-bottom:1px solid var(--rule-strong);letter-spacing:.5px;}
+  .pg{font:bold 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin:12px 0 4px;}
+  .pr,.ps,.pf{display:flex;gap:10px;font-size:14px;padding:2px 0;}
+  .pr span:first-child{width:38px;color:var(--ink-soft);} .pr span:nth-child(2){flex:1;}
+  .pr span:last-child{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;}
+  .ps{border-top:1px solid var(--rule);font-style:italic;justify-content:space-between;font-size:13px;}
+  .pf{border-top:1.5px solid var(--rule-strong);font-weight:bold;justify-content:space-between;margin-top:10px;padding-top:6px;}
+  .psum{margin-top:14px;font:13px Arial,sans-serif;border-top:1px solid var(--rule);padding-top:8px;} .psum div{display:flex;justify-content:space-between;padding:2px 0;} .psum b{font-variant-numeric:tabular-nums;}
+  .notes{margin-top:26px;background:var(--paper-2);border:1px solid var(--rule);border-radius:4px;padding:12px 16px;font-family:Arial,sans-serif;}
+  .notes summary{cursor:pointer;font-size:13px;font-weight:bold;}
+  .notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;} @media(max-width:700px){.notes-grid{grid-template-columns:1fr}}
+  .notes label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);}
+  .notes textarea{width:100%;min-height:110px;margin-top:4px;border:1px solid var(--rule);border-radius:3px;background:#FBF9F1;font:14px Georgia,serif;padding:8px;resize:vertical;}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:13px Arial,sans-serif;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:all .4s;z-index:9;}
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  @media print{.toolbar,.opts,.stepper,.step-nav,.notes,.complete-row,#toast,.note{display:none!important}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  :root{--ink:#000;}
+  body,.cell,.entry-head input[type=text],.piece input,.acc-head input,.title-line input,.t-row .ref,.t-row .amt,.l2-row .cpt,.l2-row .lib,.l2-row .amt,.tva-table select,.pr,.pr span,.ps,.pf,.pcol,.ptitle,.bal-table td{color:#000!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Entraînement comptable — cycle complet</h1>
+      <p>Du bilan d'ouverture au bilan de clôture, dans l'ordre d'un exercice DCG</p>
+    </div>
+    <div class="toolbar">
+      <span class="save-indicator" id="saveIndicator"></span>
+      <button class="primary" id="saveBtn">💾 Enregistrer</button>
+      <button class="ghost" onclick="window.print()">Imprimer</button>
+      <button class="ghost" id="downloadBtn">Télécharger</button>
+      <button class="ghost" id="resetBtn">Réinitialiser cet onglet</button>
+    </div>
+  </header>
+
+  <div class="stepper" id="stepper"></div>
+  <div class="note" id="stepNote"></div>
+  <div class="complete-row">
+    <label><input type="checkbox" id="completeCheckbox"> J'ai terminé cette étape</label>
+  </div>
+
+  <div class="panels">
+
+    <!-- 1. BILAN INITIAL -->
+    <div class="panel" id="panel-bilanInitial" data-step="bilanInitial">
+      <div class="ledger2">
+        <div class="ledger2-head"><div class="side-title left">ACTIF</div><div class="side-title">PASSIF</div></div>
+        <div class="ledger2-body" style="padding-bottom:0;">
+          <div class="ledger2-col left" style="padding-bottom:0;"><div class="l2-col-labels"><span>N°</span><span>Intitulé du poste</span><span>Montant</span></div></div>
+          <div class="ledger2-col" style="padding-bottom:0;"><div class="l2-col-labels"><span>N°</span><span>Intitulé du poste</span><span>Montant</span></div></div>
+        </div>
+        <div class="ledger2-body"><div class="ledger2-col left" id="bilanInitial-actif"></div><div class="ledger2-col" id="bilanInitial-passif"></div></div>
+        <div class="ledger2-body">
+          <div class="ledger2-col left"><div class="l2-addline"><button data-action="addTwoColRow" data-model="bilanInitial" data-side="actif">+ ligne d'actif</button></div></div>
+          <div class="ledger2-col"><div class="l2-addline"><button data-action="addTwoColRow" data-model="bilanInitial" data-side="passif">+ ligne de passif</button></div></div>
+        </div>
+        <div class="ledger2-foot" id="bilanInitial-foot"></div>
+      </div>
+      <div class="status-row" id="bilanInitial-status"></div>
+    </div>
+
+    <!-- 2. JOURNAL -->
+    <div class="panel" id="panel-journal" data-step="journal">
+      <div id="journal-entries"></div>
+      <div class="footer-actions"><button class="primary" id="addEntryBottomBtn">+ Ajouter une écriture</button></div>
+    </div>
+
+    <!-- 3. GRAND LIVRE -->
+    <div class="panel" id="panel-grandlivre" data-step="grandlivre">
+      <div class="title-line"><input type="text" id="glTitle" value="Extrait de grand-livre"></div>
+      <div class="accounts" id="gl-accounts"></div>
+      <div class="footer-actions"><button class="primary" id="addAccountBottomBtn">+ Ajouter un compte</button></div>
+    </div>
+
+    <!-- 4. BALANCE -->
+    <div class="panel" id="panel-balance" data-step="balance">
+      <div class="bal-tools">
+        <button class="primary small" id="reportGlBtn">⇣ Reporter depuis le grand livre</button>
+        <label><input type="checkbox" id="autoReportCheckbox"> Report automatique</label>
+        <span id="autoReportHint" style="font-size:12px;"></span>
+      </div>
+      <table class="bal-table">
+        <thead><tr>
+          <th style="width:80px;">N° compte</th><th>Intitulé</th>
+          <th class="num-col" style="width:105px;">Total débit</th><th class="num-col" style="width:105px;">Total crédit</th>
+          <th class="num-col" style="width:105px;">Solde débiteur</th><th class="num-col" style="width:105px;">Solde créditeur</th><th style="width:34px;"></th>
+        </tr></thead>
+        <tbody id="balance-body"></tbody>
+        <tfoot><tr>
+          <td colspan="2">Totaux</td>
+          <td id="bal-tot-debit">0,00</td><td id="bal-tot-credit">0,00</td>
+          <td id="bal-tot-sd">0,00</td><td id="bal-tot-sc">0,00</td><td></td>
+        </tr></tfoot>
+      </table>
+      <div class="footer-actions" style="gap:10px;">
+        <button class="ghost small" id="addBalanceRowBtn">+ Ajouter une ligne</button>
+      </div>
+      <div class="status-row" id="balance-status"></div>
+    </div>
+
+    <!-- 5. TVA -->
+    <div class="panel" id="panel-tva" data-step="tva">
+      <table class="tva-table">
+        <thead><tr>
+          <th>Opération</th><th style="width:110px;">Type</th><th style="width:100px;">Montant HT</th><th style="width:90px;">Taux</th>
+          <th style="width:110px;">Ta TVA</th><th style="width:110px;">Ton TTC</th><th style="width:110px;">Vérification</th><th></th>
+        </tr></thead>
+        <tbody id="tva-body"></tbody>
+      </table>
+      <div class="footer-actions"><button class="ghost small" id="addTvaRowBtn">+ Ajouter une opération</button></div>
+
+      <div class="tva-decl">
+        <div class="tva-decl-title">Déclaration de TVA de la période</div>
+        <div class="tva-decl-refs">
+          <span>TVA collectée (ventes) : <b id="tva-total-collectee">0,00</b></span>
+          <span>TVA déductible (achats) : <b id="tva-total-deductible">0,00</b></span>
+        </div>
+        <div class="tva-decl-answer">
+          <label>Ton calcul :</label>
+          <select id="tvaDeclSens">
+            <option value="decaisser">TVA à décaisser</option>
+            <option value="credit">Crédit de TVA (à reporter)</option>
+          </select>
+          <span class="cell" contenteditable="true" id="tvaDeclMontant" data-placeholder="montant"></span>
+          <span id="tva-decl-check"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. COMPTE DE RESULTAT -->
+    <div class="panel" id="panel-resultat" data-step="resultat">
+      <div class="ledger2">
+        <div class="ledger2-head"><div class="side-title left">CHARGES</div><div class="side-title">PRODUITS</div></div>
+        <div class="ledger2-body" style="padding-bottom:0;">
+          <div class="ledger2-col left" style="padding-bottom:0;"><div class="l2-col-labels"><span>N°</span><span>Intitulé du poste</span><span>Montant</span></div></div>
+          <div class="ledger2-col" style="padding-bottom:0;"><div class="l2-col-labels"><span>N°</span><span>Intitulé du poste</span><span>Montant</span></div></div>
+        </div>
+        <div class="ledger2-body"><div class="ledger2-col left" id="resultat-charges"></div><div class="ledger2-col" id="resultat-produits"></div></div>
+        <div class="ledger2-body">
+          <div class="ledger2-col left"><div class="l2-addline"><button data-action="addTwoColRow" data-model="resultat" data-side="charges">+ ligne de charge</button></div></div>
+          <div class="ledger2-col"><div class="l2-addline"><button data-action="addTwoColRow" data-model="resultat" data-side="produits">+ ligne de produit</button></div></div>
+        </div>
+        <div class="ledger2-foot" id="resultat-foot"></div>
+      </div>
+      <div class="status-row" id="resultat-status"></div>
+    </div>
+
+    <!-- 7. BILAN FINAL -->
+    <div class="panel" id="panel-bilanFinal" data-step="bilanFinal">
+      <div class="ledger2">
+        <div class="ledger2-head"><div class="side-title left">ACTIF</div><div class="side-title">PASSIF</div></div>
+        <div class="ledger2-body" style="padding-bottom:0;">
+          <div class="ledger2-col left" style="padding-bottom:0;"><div class="l2-col-labels"><span>N°</span><span>Intitulé du poste</span><span>Montant</span></div></div>
+          <div class="ledger2-col" style="padding-bottom:0;"><div class="l2-col-labels"><span>N°</span><span>Intitulé du poste</span><span>Montant</span></div></div>
+        </div>
+        <div class="ledger2-body"><div class="ledger2-col left" id="bilanFinal-actif"></div><div class="ledger2-col" id="bilanFinal-passif"></div></div>
+        <div class="ledger2-body">
+          <div class="ledger2-col left"><div class="l2-addline"><button data-action="addTwoColRow" data-model="bilanFinal" data-side="actif">+ ligne d'actif</button></div></div>
+          <div class="ledger2-col"><div class="l2-addline"><button data-action="addTwoColRow" data-model="bilanFinal" data-side="passif">+ ligne de passif</button></div></div>
+        </div>
+        <div class="ledger2-foot" id="bilanFinal-foot"></div>
+      </div>
+      <div class="status-row" id="bilanFinal-status"></div>
+    </div>
+
+  </div>
+
+  <div class="step-nav">
+    <button class="ghost" id="prevBtn">← Étape précédente</button>
+    <button class="primary" id="nextBtn">Étape suivante →</button>
+  </div>
+  <details class="notes" open>
+    <summary>📝 Notes</summary>
+    <div class="notes-grid">
+      <div><label>Notes de l’étape : <span id="noteStepLbl"></span></label><textarea id="noteStep" placeholder="Rappels, erreurs à ne pas refaire, points de cours…"></textarea></div>
+      <div><label>Notes générales</label><textarea id="noteGen" placeholder="Notes libres pour tout l’exercice…"></textarea></div>
+    </div>
+  </details>
+  <div id="toast"></div>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const STEPS = [
+  { key:'bilanInitial', label:'Bilan initial', note:"Recopie le bilan d'ouverture de l'exercice : les comptes débiteurs (SD) à l'Actif, les comptes créditeurs (SC) au Passif. Le total Actif doit égaler le total Passif." },
+  { key:'journal', label:'Journal', note:"Enregistre chaque opération de la période dans l'ordre chronologique. Une écriture comporte toujours au minimum un compte débité et un compte crédité, et la pièce justificative (n° de facture...)." },
+  { key:'grandlivre', label:'Grand livre', note:"Reporte chaque ligne du journal dans le compte en T correspondant. Pense à reporter aussi les soldes d'ouverture du bilan initial (référence S.A.N = solde à nouveau)." },
+  { key:'balance', label:'Balance', note:"Pour chaque compte du grand livre, récapitule le total débit, le total crédit, puis calcule et place le solde (débiteur ou créditeur). Les colonnes Débit/Crédit et SD/SC doivent chacune s'équilibrer." },
+  { key:'tva', label:'TVA', note:"Calcule toi-même la TVA de chaque opération (classe-la en collectée ou déductible), puis détermine la TVA à décaisser ou le crédit de TVA de la période dans la déclaration en bas de page." },
+  { key:'resultat', label:'Compte de résultat', note:"Classe les soldes des comptes de charges (classe 6) et de produits (classe 7) issus de ta balance. Le résultat (bénéfice ou perte) se positionne automatiquement du bon côté pour équilibrer." },
+  { key:'bilanFinal', label:'Bilan final', note:"Établis le bilan de clôture : reprends les soldes des comptes de bilan (classes 1 à 5) de ta balance, et intègre le résultat de l'exercice calculé à l'étape précédente." },
+];
+// Sauvegarde persistante dans le navigateur (compatible avec un fichier HTML local).
+const STORAGE_KEY = 'entrainement_comptable_v3';
+let activeStepIdx = 0;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let counters = { poste:0, journalEntry:0, journalLine:0, glAccount:0, glRow:0, balRow:0, tvaRow:0 };
+
+let state = {
+  bilanInitial: { actif: [], passif: [] },
+  journal: { entries: [] },
+  grandlivre: { accounts: [] },
+  balance: { rows: [] },
+  tva: { rows: [] },
+  resultat: { charges: [], produits: [] },
+  bilanFinal: { actif: [], passif: [] },
+  glTitle: 'Extrait de grand-livre'
+};
+
+function parseNum(v){ if(v===undefined||v===null) return 0; const n = parseFloat(String(v).replace(/\s/g,'').replace(',','.')); return isNaN(n) ? 0 : n; }
+function fmt(n){ return n.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function escapeHtml(s){ return (s===undefined||s===null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---- blank generators ---- */
+function blankPoste(){ counters.poste++; return { id:'p'+counters.poste, compte:'', libelle:'', montant:'' }; }
+function blankJournalLine(){ counters.journalLine++; return { id:'jl'+counters.journalLine, compte:'', libelle:'', debit:'', credit:'' }; }
+function blankJournalEntry(){ counters.journalEntry++; return { id:'je'+counters.journalEntry+'_'+Date.now(), date:'', piece:'', lines:[blankJournalLine(), blankJournalLine()] }; }
+function blankGlRow(){ counters.glRow++; return { id:'gr'+counters.glRow, ref:'', amount:'' }; }
+function blankGlAccount(){ counters.glAccount++; return { id:'ga'+counters.glAccount+'_'+Date.now(), num:'', name:'', debit:[blankGlRow()], credit:[blankGlRow()] }; }
+function blankBalanceRow(){ counters.balRow++; return { id:'br'+counters.balRow, compte:'', libelle:'', debit:'', credit:'', sd:'', sc:'' }; }
+function blankTvaRow(){ counters.tvaRow++; return { id:'tr'+counters.tvaRow, label:'', type:'collectee', ht:'', taux:'20', tva:'', ttc:'' }; }
+
+function freshState(){
+  return {
+    bilanInitial: { actif:[blankPoste()], passif:[blankPoste()] },
+    journal: { entries:[blankJournalEntry()] },
+    grandlivre: { accounts:[blankGlAccount(), blankGlAccount(), blankGlAccount()] },
+    balance: { rows:[blankBalanceRow()], autoReport:false },
+    tva: { rows:[blankTvaRow()], declarationSens:'decaisser', declarationMontant:'' },
+    resultat: { charges:[blankPoste()], produits:[blankPoste()] },
+    bilanFinal: { actif:[blankPoste()], passif:[blankPoste()] },
+    glTitle: 'Extrait de grand-livre',
+    completed: {}, notes:{}, cascade:false, autoTotals:true
+  };
+}
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================ */
+function persist(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({state, activeStepIdx}));
+    showSaved();
+    return true;
+  } catch(e){
+    console.error('Erreur de sauvegarde locale', e);
+    const el = document.getElementById('saveIndicator');
+    if(el){
+      el.textContent = 'Erreur : sauvegarde impossible';
+      el.classList.add('visible');
+    }
+    return false;
+  }
+}
+function showSaved(){
+  const el = document.getElementById('saveIndicator');
+  if(!el) return;
+  const now = new Date();
+  const time = now.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  el.textContent = `Enregistré à ${time}`;
+  el.classList.add('visible');
+  clearTimeout(showSaved._t);
+  showSaved._t = setTimeout(() => el.classList.remove('visible'), 2500);
+}
+function loadFromStorage(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.state){
+        state = parsed.state;
+        activeStepIdx = Number.isInteger(parsed.activeStepIdx) ? parsed.activeStepIdx : 0;
+        normalizeState();
+        recalcCounters();
+        return true;
+      }
+    }
+  }catch(e){
+    console.error('Erreur de chargement de la sauvegarde locale', e);
+  }
+  return false;
+}
+
+/* Assure la compatibilité avec une sauvegarde faite avant l'ajout du suivi de
+   progression ou de la colonne Type en TVA. */
+function normalizeState(){
+  state.completed = state.completed || {};
+  state.notes = state.notes || {};
+  if(state.cascade===undefined) state.cascade=false;
+  if(state.autoTotals===undefined) state.autoTotals=true;
+  state.balance = state.balance || { rows:[blankBalanceRow()] };
+  if(state.balance.autoReport === undefined) state.balance.autoReport = false;
+  state.tva = state.tva || { rows:[blankTvaRow()] };
+  state.tva.rows = state.tva.rows || [];
+  state.tva.rows.forEach(r => { if(!r.type) r.type = 'collectee'; });
+  if(!state.tva.declarationSens) state.tva.declarationSens = 'decaisser';
+  if(state.tva.declarationMontant === undefined) state.tva.declarationMontant = '';
+}
+
+function recalcCounters(){
+  const bumpFrom = (id, prefix, key) => {
+    const m = parseInt((String(id).match(new RegExp('^'+prefix+'(\\d+)'))||[])[1]||0);
+    if(m > counters[key]) counters[key] = m;
+  };
+  ['actif','passif'].forEach(s=>{ (state.bilanInitial[s]||[]).forEach(r=>bumpFrom(r.id,'p','poste')); (state.bilanFinal[s]||[]).forEach(r=>bumpFrom(r.id,'p','poste')); });
+  ['charges','produits'].forEach(s=>{ (state.resultat[s]||[]).forEach(r=>bumpFrom(r.id,'p','poste')); });
+  (state.journal.entries||[]).forEach(e=>{ bumpFrom(e.id,'je','journalEntry'); (e.lines||[]).forEach(l=>bumpFrom(l.id,'jl','journalLine')); });
+  (state.grandlivre.accounts||[]).forEach(a=>{ bumpFrom(a.id,'ga','glAccount'); ['debit','credit'].forEach(side=>(a[side]||[]).forEach(r=>bumpFrom(r.id,'gr','glRow'))); });
+  (state.balance.rows||[]).forEach(r=>bumpFrom(r.id,'br','balRow'));
+  (state.tva.rows||[]).forEach(r=>bumpFrom(r.id,'tr','tvaRow'));
+}
+
+/* ============================================================
+   STEPPER / NAVIGATION
+   ============================================================ */
+function buildStepper(){
+  const el = document.getElementById('stepper');
+  el.innerHTML = STEPS.map((s,i) => `<button class="step-btn" data-idx="${i}"><span class="n">${i+1}</span>${s.label}</button>`).join('');
+  el.querySelectorAll('.step-btn').forEach(btn => {
+    btn.addEventListener('click', () => goToStep(parseInt(btn.dataset.idx)));
+  });
+}
+function refreshStepperDone(){
+  document.querySelectorAll('.step-btn').forEach((b,i) => {
+    const done = !!state.completed[STEPS[i].key];
+    b.classList.toggle('done', done);
+    b.querySelector('.n').textContent = done ? '✓' : String(i+1);
+  });
+}
+function goToStep(idx){
+  activeStepIdx = idx;
+  document.querySelectorAll('.step-btn').forEach((b,i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.step === STEPS[idx].key));
+  document.getElementById('stepNote').textContent = STEPS[idx].note;
+  document.getElementById('completeCheckbox').checked = !!state.completed[STEPS[idx].key];
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').textContent = idx === STEPS.length-1 ? 'Fin du cycle ✓' : `Étape suivante → ${STEPS[idx+1].label}`;
+  document.getElementById('nextBtn').disabled = idx === STEPS.length-1;
+  if(STEPS[idx].key === 'balance' && state.balance.autoReport) renderBalance();
+  refreshStepperDone();
+  loadNotes();
+  persist();
+}
+document.getElementById('prevBtn').addEventListener('click', () => { if(activeStepIdx>0) goToStep(activeStepIdx-1); });
+document.getElementById('nextBtn').addEventListener('click', () => { if(activeStepIdx<STEPS.length-1) goToStep(activeStepIdx+1); });
+document.getElementById('completeCheckbox').addEventListener('change', (e) => {
+  state.completed[STEPS[activeStepIdx].key] = e.target.checked;
+  refreshStepperDone();
+  persist();
+});
+document.getElementById('saveBtn').addEventListener('click', () => {
+  persist();
+  const btn = document.getElementById('saveBtn');
+  const original = btn.textContent;
+  btn.textContent = '✓ Enregistré';
+  setTimeout(() => { btn.textContent = original; }, 1500);
+});
+
+/* ============================================================
+   GENERIC TWO-COLUMN LEDGER (Bilan initial / final, Résultat)
+   ============================================================ */
+const TWO_COL_CONFIG = {
+  bilanInitial: { leftKey:'actif', rightKey:'passif', leftCol:'bilanInitial-actif', rightCol:'bilanInitial-passif', foot:'bilanInitial-foot', status:'bilanInitial-status', mode:'equal', leftEqualLabel:'Actif', rightEqualLabel:'Passif' },
+  bilanFinal:   { leftKey:'actif', rightKey:'passif', leftCol:'bilanFinal-actif',   rightCol:'bilanFinal-passif',   foot:'bilanFinal-foot',   status:'bilanFinal-status',   mode:'equal', leftEqualLabel:'Actif', rightEqualLabel:'Passif' },
+  resultat:     { leftKey:'charges', rightKey:'produits', leftCol:'resultat-charges', rightCol:'resultat-produits', foot:'resultat-foot', status:'resultat-status', mode:'result' }
+};
+
+function renderTwoCol(modelKey){
+  const cfg = TWO_COL_CONFIG[modelKey];
+  const model = state[modelKey];
+  const leftCol = document.getElementById(cfg.leftCol);
+  const rightCol = document.getElementById(cfg.rightCol);
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+
+  const renderRows = (arr, col, side) => {
+    arr.forEach(row => {
+      const div = document.createElement('div');
+      div.className = 'l2-row';
+      div.innerHTML = `
+        <span class="cpt" contenteditable="true" data-l2role="compte" data-model="${modelKey}" data-side="${side}" data-row="${row.id}" data-placeholder="N°">${escapeHtml(row.compte)}</span>
+        <span class="lib" contenteditable="true" data-l2role="libelle" data-model="${modelKey}" data-side="${side}" data-row="${row.id}" data-placeholder="intitulé du poste">${escapeHtml(row.libelle)}</span>
+        <span class="amt" contenteditable="true" data-l2role="montant" data-model="${modelKey}" data-side="${side}" data-row="${row.id}" data-placeholder="montant">${escapeHtml(row.montant)}</span>
+        <button class="del" data-l2action="removeRow" data-model="${modelKey}" data-side="${side}" data-row="${row.id}" title="Supprimer">✕</button>
+      `;
+      col.appendChild(div);
+    });
+  };
+  renderRows(model[cfg.leftKey], leftCol, cfg.leftKey);
+  renderRows(model[cfg.rightKey], rightCol, cfg.rightKey);
+
+  attachTwoColRowHandlers(modelKey);
+  updateTwoColFoot(modelKey);
+}
+
+function updateTwoColFoot(modelKey){
+  const cfg = TWO_COL_CONFIG[modelKey];
+  const model = state[modelKey];
+  const totalLeft = model[cfg.leftKey].reduce((s,r)=>s+parseNum(r.montant),0);
+  const totalRight = model[cfg.rightKey].reduce((s,r)=>s+parseNum(r.montant),0);
+  const diff = totalLeft - totalRight;
+  const foot = document.getElementById(cfg.foot);
+  const status = document.getElementById(cfg.status);
+  const hasContent = totalLeft > 0 || totalRight > 0;
+
+  if(cfg.mode === 'equal'){
+    foot.innerHTML = `<div class="side left">Total ${fmt(totalLeft)}</div><div class="side">Total ${fmt(totalRight)}</div>`;
+    const balanced = hasContent && Math.abs(diff) < 0.005;
+    status.innerHTML = hasContent ? `<span class="badge ${balanced?'ok':'bad'}">${balanced ? cfg.leftEqualLabel+' = '+cfg.rightEqualLabel+' — équilibré' : 'Écart de '+fmt(Math.abs(diff))}</span>` : '';
+  } else {
+    let leftDisplay = totalLeft, rightDisplay = totalRight, resultLabel = '', resultSide = '';
+    if(Math.abs(diff) > 0.005){
+      if(diff < 0){ resultLabel = `Bénéfice ${fmt(-diff)}`; resultSide = 'left'; leftDisplay = totalRight; }
+      else { resultLabel = `Perte ${fmt(diff)}`; resultSide = 'right'; rightDisplay = totalLeft; }
+    }
+    foot.innerHTML = `
+      <div class="side left">${resultSide==='left' ? `<div class="mini">${resultLabel}</div>` : ''}Total ${fmt(leftDisplay)}</div>
+      <div class="side">${resultSide==='right' ? `<div class="mini">${resultLabel}</div>` : ''}Total ${fmt(rightDisplay)}</div>
+    `;
+    status.innerHTML = hasContent ? `<span class="badge ok">${resultLabel || 'Résultat nul'}</span>` : '';
+  }
+}
+
+function attachTwoColRowHandlers(modelKey){
+  renderPres(modelKey);
+  const cfg = TWO_COL_CONFIG[modelKey];
+  document.querySelectorAll(`[data-l2role][data-model="${modelKey}"]`).forEach(el => {
+    el.addEventListener('input', () => {
+      const side = el.dataset.side, role = el.dataset.l2role;
+      const row = state[modelKey][side].find(r => r.id === el.dataset.row);
+      if(!row) return;
+      row[role] = el.textContent;
+      persist();
+      if(role === 'montant'){ updateTwoColFoot(modelKey); renderPres(modelKey); } else if(role==='compte') renderPres(modelKey);
+    });
+  });
+  document.querySelectorAll(`[data-l2action="removeRow"][data-model="${modelKey}"]`).forEach(el => {
+    el.addEventListener('click', () => {
+      const side = el.dataset.side;
+      state[modelKey][side] = state[modelKey][side].filter(r => r.id !== el.dataset.row);
+      if(state[modelKey][side].length === 0) state[modelKey][side].push(blankPoste());
+      persist(); renderTwoCol(modelKey);
+    });
+  });
+}
+
+document.querySelectorAll('[data-action="addTwoColRow"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const modelKey = btn.dataset.model, side = btn.dataset.side;
+    state[modelKey][side].push(blankPoste());
+    persist(); renderTwoCol(modelKey);
+  });
+});
+
+/* ============================================================
+   JOURNAL
+   ============================================================ */
+function renderJournal(){
+  const container = document.getElementById('journal-entries');
+  container.innerHTML = '';
+  state.journal.entries.forEach((entry, idx) => {
+    const totalDebit = entry.lines.reduce((s,l)=>s+parseNum(l.debit),0);
+    const totalCredit = entry.lines.reduce((s,l)=>s+parseNum(l.credit),0);
+    const balanced = entry.lines.some(l=>l.debit||l.credit) && Math.abs(totalDebit-totalCredit) < 0.005;
+    const hasContent = entry.lines.some(l=>l.debit||l.credit||l.compte||l.libelle);
+
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-head">
+        <span class="num">Écriture ${idx+1}</span>
+        <input type="text" placeholder="jj/mm/aaaa" value="${escapeHtml(entry.date)}" data-jrole="date" data-entry="${entry.id}" size="10">
+        <span class="spacer"></span>
+        <button class="small ghost" data-jaction="removeEntry" data-entry="${entry.id}">Supprimer l'écriture</button>
+      </div>
+      <table>
+        <thead><tr><th style="width:90px;">N°</th><th>Libellé du compte</th><th class="num-col" style="width:130px;">Débit</th><th class="num-col" style="width:130px;">Crédit</th><th style="width:34px;"></th></tr></thead>
+        <tbody data-entry-body="${entry.id}"></tbody>
+      </table>
+      <div class="addline"><button class="ghost" data-jaction="addLine" data-entry="${entry.id}">+ Ajouter une ligne</button></div>
+      <div class="entry-foot">
+        <div class="piece">Pièce n° <input type="text" placeholder="ex : Facture n°356" value="${escapeHtml(entry.piece)}" data-jrole="piece" data-entry="${entry.id}"></div>
+        <div class="totals">
+          <span class="t">Débit <b>${fmt(totalDebit)}</b></span>
+          <span class="t">Crédit <b>${fmt(totalCredit)}</b></span>
+          ${hasContent ? `<span class="badge ${balanced ? 'ok' : 'bad'}">${balanced ? 'Équilibrée' : 'Non équilibrée'}</span>` : ''}
+        </div>
+      </div>`;
+    container.appendChild(div);
+
+    const tbody = div.querySelector(`[data-entry-body="${entry.id}"]`);
+    entry.lines.forEach(line => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="compte"><div class="cell" contenteditable="true" data-jrole="compte" data-entry="${entry.id}" data-line="${line.id}" data-placeholder="N°">${escapeHtml(line.compte)}</div></td>
+        <td class="libelle"><div class="cell" contenteditable="true" data-jrole="libelle" data-entry="${entry.id}" data-line="${line.id}" data-placeholder="Libellé du compte">${escapeHtml(line.libelle)}</div></td>
+        <td class="num"><div class="cell" contenteditable="true" data-jrole="debit" data-entry="${entry.id}" data-line="${line.id}" data-placeholder="Débit">${escapeHtml(line.debit)}</div></td>
+        <td class="num"><div class="cell" contenteditable="true" data-jrole="credit" data-entry="${entry.id}" data-line="${line.id}" data-placeholder="Crédit">${escapeHtml(line.credit)}</div></td>
+        <td class="del"><button data-jaction="removeLine" data-entry="${entry.id}" data-line="${line.id}">✕</button></td>`;
+      tbody.appendChild(tr);
+    });
+  });
+  attachJournalHandlers();
+}
+
+function attachJournalHandlers(){
+  document.querySelectorAll('#journal-entries [data-jrole]').forEach(el => {
+    const events = el.tagName === 'INPUT' ? ['input'] : ['input','blur'];
+    events.forEach(evt => {
+      el.addEventListener(evt, () => {
+        const entryId = el.dataset.entry, role = el.dataset.jrole;
+        const entry = state.journal.entries.find(e => e.id === entryId); if(!entry) return;
+        const value = el.tagName === 'INPUT' ? el.value : el.textContent;
+        if(role === 'date') entry.date = value;
+        else if(role === 'piece') entry.piece = value;
+        else { const line = entry.lines.find(l => l.id === el.dataset.line); if(line) line[role] = value; }
+        persist();
+        if(role === 'debit' || role === 'credit') updateJournalFootOnly(entryId);
+      });
+    });
+  });
+  document.querySelectorAll('#journal-entries [data-jaction]').forEach(el => {
+    el.addEventListener('click', () => {
+      const action = el.dataset.jaction, entryId = el.dataset.entry;
+      const entry = state.journal.entries.find(e => e.id === entryId);
+      if(action === 'addLine' && entry){ entry.lines.push(blankJournalLine()); persist(); renderJournal(); }
+      else if(action === 'removeLine' && entry){ entry.lines = entry.lines.filter(l => l.id !== el.dataset.line); if(entry.lines.length===0) entry.lines.push(blankJournalLine()); persist(); renderJournal(); }
+      else if(action === 'removeEntry'){ state.journal.entries = state.journal.entries.filter(e => e.id !== entryId); if(state.journal.entries.length===0) state.journal.entries.push(blankJournalEntry()); persist(); renderJournal(); }
+    });
+  });
+}
+
+function updateJournalFootOnly(entryId){
+  const entry = state.journal.entries.find(e => e.id === entryId); if(!entry) return;
+  const totalDebit = entry.lines.reduce((s,l)=>s+parseNum(l.debit),0);
+  const totalCredit = entry.lines.reduce((s,l)=>s+parseNum(l.credit),0);
+  const balanced = entry.lines.some(l=>l.debit||l.credit) && Math.abs(totalDebit-totalCredit) < 0.005;
+  const hasContent = entry.lines.some(l=>l.debit||l.credit||l.compte||l.libelle);
+  const div = [...document.querySelectorAll('.entry')].find(d => d.querySelector(`[data-jaction="removeEntry"][data-entry="${entryId}"]`));
+  if(!div) return;
+  div.querySelector('.totals').innerHTML = `
+    <span class="t">Débit <b>${fmt(totalDebit)}</b></span>
+    <span class="t">Crédit <b>${fmt(totalCredit)}</b></span>
+    ${hasContent ? `<span class="badge ${balanced ? 'ok' : 'bad'}">${balanced ? 'Équilibrée' : 'Non équilibrée'}</span>` : ''}`;
+}
+
+document.getElementById('addEntryBottomBtn').addEventListener('click', () => {
+  state.journal.entries.push(blankJournalEntry()); persist(); renderJournal();
+  document.getElementById('panel-journal').scrollIntoView({behavior:'smooth', block:'end'});
+});
+
+/* ============================================================
+   GRAND LIVRE
+   ============================================================ */
+function renderGrandLivre(){
+  document.getElementById('glTitle').value = state.glTitle;
+  const container = document.getElementById('gl-accounts');
+  container.innerHTML = '';
+  state.grandlivre.accounts.forEach(acc => {
+    const div = document.createElement('div');
+    div.className = 'account';
+    div.innerHTML = `
+      <div class="acc-head">
+        <input class="num" data-grole="num" data-acc="${acc.id}" value="${escapeHtml(acc.num)}" placeholder="101">
+        <span class="dash">-</span>
+        <input class="name" data-grole="name" data-acc="${acc.id}" value="${escapeHtml(acc.name)}" placeholder="Nom du compte">
+        <button class="acc-remove" data-gaction="removeAccount" data-acc="${acc.id}">✕</button>
+      </div>
+      <div class="col-labels"><div class="lbl"><span>Date/réf.</span><span>Débit</span></div><div class="lbl"><span>Date/réf.</span><span>Crédit</span></div></div>
+      <div class="t-top"><div class="t-body">
+        <div class="t-col debit" data-rows="debit" data-acc="${acc.id}"></div>
+        <div class="t-col credit" data-rows="credit" data-acc="${acc.id}"></div>
+      </div></div>
+      <div class="t-body" style="border-top:1px solid var(--rule);">
+        <div class="t-col debit" style="padding:2px 0;"><div class="t-addline"><button data-gaction="addRow" data-acc="${acc.id}" data-side="debit">+ ligne</button></div></div>
+        <div class="t-col credit" style="padding:2px 0;"><div class="t-addline"><button data-gaction="addRow" data-acc="${acc.id}" data-side="credit">+ ligne</button></div></div>
+      </div>
+      <div class="acc-foot" id="acc-foot-${acc.id}"></div>`;
+    container.appendChild(div);
+
+    ['debit','credit'].forEach(side => {
+      const colDiv = div.querySelector(`[data-rows="${side}"]`);
+      acc[side].forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 't-row';
+        rowDiv.innerHTML = `
+          <span class="ref" contenteditable="true" data-grole="ref" data-acc="${acc.id}" data-side="${side}" data-row="${row.id}" data-placeholder="date/réf.">${escapeHtml(row.ref)}</span>
+          <span class="amt" contenteditable="true" data-grole="amount" data-acc="${acc.id}" data-side="${side}" data-row="${row.id}" data-placeholder="montant">${escapeHtml(row.amount)}</span>
+          <button class="del" data-gaction="removeRow" data-acc="${acc.id}" data-side="${side}" data-row="${row.id}">✕</button>`;
+        colDiv.appendChild(rowDiv);
+      });
+    });
+    updateGlFoot(acc.id);
+  });
+  attachGlHandlers();
+}
+
+function updateGlFoot(accId){
+  const acc = state.grandlivre.accounts.find(a => a.id === accId); if(!acc) return;
+  const totalDebit = acc.debit.reduce((s,r)=>s+parseNum(r.amount),0);
+  const totalCredit = acc.credit.reduce((s,r)=>s+parseNum(r.amount),0);
+  const diff = totalDebit - totalCredit;
+  let html = '';
+  if(Math.abs(diff) > 0.005){
+    html = diff > 0 ? `<span class="side"></span><span class="side">SD = ${fmt(diff)}</span>` : `<span class="side">SC = ${fmt(-diff)}</span><span class="side"></span>`;
+  } else if(totalDebit > 0 || totalCredit > 0){
+    html = `<span class="side" style="width:100%;font-weight:normal;color:var(--ink-soft);font-size:12px;">Solde nul</span>`;
+  } else {
+    html = `<span class="side placeholder" style="width:100%;">solde (SD/SC) calculé ici</span>`;
+  }
+  const foot = document.getElementById(`acc-foot-${accId}`);
+  if(foot) foot.innerHTML = html;
+}
+
+function attachGlHandlers(){
+  document.querySelectorAll('#gl-accounts [data-grole]').forEach(el => {
+    const events = el.tagName === 'INPUT' ? ['input'] : ['input','blur'];
+    events.forEach(evt => {
+      el.addEventListener(evt, () => {
+        const accId = el.dataset.acc, role = el.dataset.grole;
+        const acc = state.grandlivre.accounts.find(a => a.id === accId); if(!acc) return;
+        const value = el.tagName === 'INPUT' ? el.value : el.textContent;
+        if(role === 'num') acc.num = value;
+        else if(role === 'name') acc.name = value;
+        else { const side = el.dataset.side; const row = acc[side].find(r => r.id === el.dataset.row); if(row) row[role] = value; }
+        persist();
+        if(role === 'amount') updateGlFoot(accId);
+      });
+    });
+  });
+  document.querySelectorAll('#gl-accounts [data-gaction]').forEach(el => {
+    el.addEventListener('click', () => {
+      const action = el.dataset.gaction, accId = el.dataset.acc;
+      const acc = state.grandlivre.accounts.find(a => a.id === accId);
+      if(action === 'addRow' && acc){ acc[el.dataset.side].push(blankGlRow()); persist(); renderGrandLivre(); }
+      else if(action === 'removeRow' && acc){ const side = el.dataset.side; acc[side] = acc[side].filter(r => r.id !== el.dataset.row); if(acc[side].length===0) acc[side].push(blankGlRow()); persist(); renderGrandLivre(); }
+      else if(action === 'removeAccount'){ state.grandlivre.accounts = state.grandlivre.accounts.filter(a => a.id !== accId); if(state.grandlivre.accounts.length===0) state.grandlivre.accounts.push(blankGlAccount()); persist(); renderGrandLivre(); }
+    });
+  });
+}
+document.getElementById('addAccountBottomBtn').addEventListener('click', () => {
+  state.grandlivre.accounts.push(blankGlAccount()); persist(); renderGrandLivre();
+  document.getElementById('panel-grandlivre').scrollIntoView({behavior:'smooth', block:'end'});
+});
+document.getElementById('glTitle').addEventListener('input', (e) => { state.glTitle = e.target.value; persist(); });
+
+/* ============================================================
+   BALANCE
+   ============================================================ */
+/* Convertit un nombre en texte saisissable : 1200 -> "1200", 12.5 -> "12,50". */
+function numStr(n){ return Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ','); }
+
+/* Construit les lignes de balance à partir des comptes en T du grand livre. */
+function glToBalanceRows(){
+  const accs = state.grandlivre.accounts.filter(a =>
+    (a.num||'').trim() || (a.name||'').trim() || a.debit.some(r=>parseNum(r.amount)) || a.credit.some(r=>parseNum(r.amount)));
+  accs.sort((a,b) => String(a.num||'').localeCompare(String(b.num||''), 'fr', {numeric:true}));
+  return accs.map(a => {
+    const d = Math.round(a.debit.reduce((s,r)=>s+parseNum(r.amount),0)*100)/100;
+    const c = Math.round(a.credit.reduce((s,r)=>s+parseNum(r.amount),0)*100)/100;
+    const diff = Math.round((d-c)*100)/100;
+    const row = blankBalanceRow();
+    row.compte = (a.num||'').trim(); row.libelle = (a.name||'').trim();
+    row.debit = d ? numStr(d) : ''; row.credit = c ? numStr(c) : '';
+    row.sd = diff > 0 ? numStr(diff) : ''; row.sc = diff < 0 ? numStr(-diff) : '';
+    return row;
+  });
+}
+function syncBalanceFromGl(){
+  const rows = glToBalanceRows();
+  state.balance.rows = rows.length ? rows : [blankBalanceRow()];
+}
+
+function renderBalance(){
+  const auto = !!state.balance.autoReport;
+  if(auto) syncBalanceFromGl();
+  document.getElementById('autoReportCheckbox').checked = auto;
+  document.querySelector('.bal-table').classList.toggle('auto', auto);
+  document.getElementById('addBalanceRowBtn').style.display = auto ? 'none' : '';
+  document.getElementById('reportGlBtn').style.display = auto ? 'none' : '';
+  document.getElementById('autoReportHint').textContent = auto ? 'Balance recalculée à partir du grand livre (lecture seule).' : '';
+  const ce = auto ? 'false' : 'true';
+  const tbody = document.getElementById('balance-body');
+  tbody.innerHTML = '';
+  state.balance.rows.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="compte"><div class="cell" contenteditable="${ce}" data-brole="compte" data-row="${row.id}" data-placeholder="N°">${escapeHtml(row.compte)}</div></td>
+      <td class="libelle"><div class="cell" contenteditable="${ce}" data-brole="libelle" data-row="${row.id}" data-placeholder="Intitulé du compte">${escapeHtml(row.libelle)}</div></td>
+      <td class="num"><div class="cell" contenteditable="${ce}" data-brole="debit" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.debit)}</div></td>
+      <td class="num"><div class="cell" contenteditable="${ce}" data-brole="credit" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.credit)}</div></td>
+      <td class="num"><div class="cell" contenteditable="${ce}" data-brole="sd" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.sd)}</div></td>
+      <td class="num"><div class="cell" contenteditable="${ce}" data-brole="sc" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.sc)}</div></td>
+      <td class="del"><button data-baction="removeRow" data-row="${row.id}">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+  attachBalanceHandlers();
+  updateBalanceFoot();
+}
+
+function updateBalanceFoot(){
+  const rows = state.balance.rows;
+  const totDebit = rows.reduce((s,r)=>s+parseNum(r.debit),0);
+  const totCredit = rows.reduce((s,r)=>s+parseNum(r.credit),0);
+  const totSd = rows.reduce((s,r)=>s+parseNum(r.sd),0);
+  const totSc = rows.reduce((s,r)=>s+parseNum(r.sc),0);
+  document.getElementById('bal-tot-debit').textContent = fmt(totDebit);
+  document.getElementById('bal-tot-credit').textContent = fmt(totCredit);
+  document.getElementById('bal-tot-sd').textContent = fmt(totSd);
+  document.getElementById('bal-tot-sc').textContent = fmt(totSc);
+
+  const hasContent = totDebit>0 || totCredit>0 || totSd>0 || totSc>0;
+  const dcOk = Math.abs(totDebit-totCredit) < 0.005;
+  const sdscOk = Math.abs(totSd-totSc) < 0.005;
+  const status = document.getElementById('balance-status');
+  if(!hasContent){ status.innerHTML = ''; return; }
+  if(dcOk && sdscOk){
+    status.innerHTML = `<span class="badge ok">Balance équilibrée (Débit = Crédit et SD = SC)</span>`;
+  } else {
+    const parts = [];
+    if(!dcOk) parts.push('Débit ≠ Crédit');
+    if(!sdscOk) parts.push('SD ≠ SC');
+    status.innerHTML = `<span class="badge bad">${parts.join(' · ')}</span>`;
+  }
+}
+
+function attachBalanceHandlers(){
+  document.querySelectorAll('#balance-body [data-brole]').forEach(el => {
+    el.addEventListener('input', () => {
+      const role = el.dataset.brole;
+      const row = state.balance.rows.find(r => r.id === el.dataset.row); if(!row) return;
+      row[role] = el.textContent;
+      persist();
+      if(role === 'debit' || role === 'credit' || role === 'sd' || role === 'sc') updateBalanceFoot();
+    });
+  });
+  document.querySelectorAll('#balance-body [data-baction="removeRow"]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.balance.rows = state.balance.rows.filter(r => r.id !== el.dataset.row);
+      if(state.balance.rows.length === 0) state.balance.rows.push(blankBalanceRow());
+      persist(); renderBalance();
+    });
+  });
+}
+document.getElementById('reportGlBtn').addEventListener('click', () => {
+  const hasManual = state.balance.rows.some(r => r.compte||r.libelle||r.debit||r.credit||r.sd||r.sc);
+  if(hasManual && !confirm("Remplacer les lignes actuelles de la balance par celles du grand livre ?")) return;
+  syncBalanceFromGl(); persist(); renderBalance();
+});
+document.getElementById('autoReportCheckbox').addEventListener('change', (e) => {
+  state.balance.autoReport = e.target.checked;
+  persist(); renderBalance();
+});
+document.getElementById('addBalanceRowBtn').addEventListener('click', () => { state.balance.rows.push(blankBalanceRow()); persist(); renderBalance(); });
+
+/* ============================================================
+   TVA
+   ============================================================ */
+const TVA_RATES = ['20','10','5.5','2.1'];
+const TVA_TYPES = [ {v:'collectee', l:'Collectée (vente)'}, {v:'deductible', l:'Déductible (achat)'} ];
+
+function renderTva(){
+  if(!state.tva.declarationSens) state.tva.declarationSens = 'decaisser';
+  if(state.tva.declarationMontant === undefined) state.tva.declarationMontant = '';
+  document.getElementById('tvaDeclSens').value = state.tva.declarationSens;
+  document.getElementById('tvaDeclMontant').textContent = state.tva.declarationMontant;
+
+  const tbody = document.getElementById('tva-body');
+  tbody.innerHTML = '';
+  state.tva.rows.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="libelle"><div class="cell" contenteditable="true" data-trole="label" data-row="${row.id}" data-placeholder="ex : Vente de marchandises">${escapeHtml(row.label)}</div></td>
+      <td><select data-trole="type" data-row="${row.id}">${TVA_TYPES.map(t=>`<option value="${t.v}" ${row.type===t.v?'selected':''}>${t.l}</option>`).join('')}</select></td>
+      <td class="num"><div class="cell" contenteditable="true" data-trole="ht" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.ht)}</div></td>
+      <td><select data-trole="taux" data-row="${row.id}">${TVA_RATES.map(r=>`<option value="${r}" ${row.taux===r?'selected':''}>${r.replace('.',',')} %</option>`).join('')}</select></td>
+      <td class="num"><div class="cell" contenteditable="true" data-trole="tva" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.tva)}</div></td>
+      <td class="num"><div class="cell" contenteditable="true" data-trole="ttc" data-row="${row.id}" data-placeholder="0,00">${escapeHtml(row.ttc)}</div></td>
+      <td class="tva-check" id="tva-check-${row.id}"></td>
+      <td class="del"><button data-taction="removeRow" data-row="${row.id}">✕</button></td>`;
+    tbody.appendChild(tr);
+    updateTvaCheck(row.id);
+  });
+  attachTvaHandlers();
+  updateTvaDeclaration();
+}
+
+function updateTvaCheck(rowId){
+  const row = state.tva.rows.find(r => r.id === rowId); if(!row) return;
+  const el = document.getElementById(`tva-check-${rowId}`);
+  if(!el) return;
+  const ht = parseNum(row.ht), taux = parseNum(row.taux);
+  const tvaSaisie = row.tva, ttcSaisie = row.ttc;
+  if(!ht || (!tvaSaisie && !ttcSaisie)){ el.innerHTML = `<span class="badge neutral">à calculer</span>`; return; }
+  const tvaCorrecte = Math.round(ht * taux) / 100;
+  const ttcCorrect = ht + tvaCorrecte;
+  const tvaOk = tvaSaisie === '' ? null : Math.abs(parseNum(tvaSaisie) - tvaCorrecte) < 0.01;
+  const ttcOk = ttcSaisie === '' ? null : Math.abs(parseNum(ttcSaisie) - ttcCorrect) < 0.01;
+  if((tvaOk === true || tvaOk === null) && (ttcOk === true || ttcOk === null) && (tvaOk !== null || ttcOk !== null)){
+    el.innerHTML = `<span class="badge ok">✓ correct</span>`;
+  } else if(tvaOk === false || ttcOk === false){
+    el.innerHTML = `<span class="badge bad">✗ vérifie</span>`;
+  } else {
+    el.innerHTML = `<span class="badge neutral">à calculer</span>`;
+  }
+}
+
+/* Déclaration de TVA : agrège la TVA collectée / déductible (calcul exact HT x taux),
+   puis vérifie le sens et le montant que l'utilisateur a lui-même déterminés. */
+function updateTvaDeclaration(){
+  const rows = state.tva.rows;
+  const sumByType = (type) => rows.filter(r => r.type === type).reduce((s,r) => {
+    const ht = parseNum(r.ht), taux = parseNum(r.taux);
+    return s + (ht ? Math.round(ht * taux) / 100 : 0);
+  }, 0);
+  const totalCollectee = sumByType('collectee');
+  const totalDeductible = sumByType('deductible');
+  const net = totalCollectee - totalDeductible;
+
+  const refCollectee = document.getElementById('tva-total-collectee');
+  const refDeductible = document.getElementById('tva-total-deductible');
+  if(refCollectee) refCollectee.textContent = fmt(totalCollectee);
+  if(refDeductible) refDeductible.textContent = fmt(totalDeductible);
+
+  const checkEl = document.getElementById('tva-decl-check');
+  if(!checkEl) return;
+  const sens = state.tva.declarationSens;
+  const montant = state.tva.declarationMontant;
+  if(montant === '' || montant === undefined){ checkEl.innerHTML = `<span class="badge neutral">à calculer</span>`; return; }
+  const correctSens = Math.abs(net) < 0.005 ? null : (net > 0 ? 'decaisser' : 'credit');
+  const montantOk = Math.abs(parseNum(montant) - Math.abs(net)) < 0.01;
+  const sensOk = correctSens === null || sens === correctSens;
+  if(montantOk && sensOk){
+    checkEl.innerHTML = `<span class="badge ok">✓ correct</span>`;
+  } else {
+    checkEl.innerHTML = `<span class="badge bad">✗ vérifie</span>`;
+  }
+}
+
+function attachTvaHandlers(){
+  document.querySelectorAll('#tva-body [data-trole]').forEach(el => {
+    const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(evt, () => {
+      const role = el.dataset.trole;
+      const row = state.tva.rows.find(r => r.id === el.dataset.row); if(!row) return;
+      row[role] = el.tagName === 'SELECT' ? el.value : el.textContent;
+      persist();
+      if(role === 'ht' || role === 'taux' || role === 'tva' || role === 'ttc') updateTvaCheck(row.id);
+      if(role === 'ht' || role === 'taux' || role === 'type') updateTvaDeclaration();
+    });
+  });
+  document.querySelectorAll('#tva-body [data-taction="removeRow"]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.tva.rows = state.tva.rows.filter(r => r.id !== el.dataset.row);
+      if(state.tva.rows.length === 0) state.tva.rows.push(blankTvaRow());
+      persist(); renderTva();
+    });
+  });
+}
+document.getElementById('addTvaRowBtn').addEventListener('click', () => { state.tva.rows.push(blankTvaRow()); persist(); renderTva(); });
+
+document.getElementById('tvaDeclSens').addEventListener('change', (e) => {
+  state.tva.declarationSens = e.target.value; persist(); updateTvaDeclaration();
+});
+document.getElementById('tvaDeclMontant').addEventListener('input', (e) => {
+  state.tva.declarationMontant = e.target.textContent; persist(); updateTvaDeclaration();
+});
+
+/* ============================================================
+   GLOBAL TOOLBAR
+   ============================================================ */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!confirm("Effacer les données de l'étape en cours et repartir de zéro ?")) return;
+  const key = STEPS[activeStepIdx].key;
+  if(key === 'bilanInitial'){ state.bilanInitial = { actif:[blankPoste()], passif:[blankPoste()] }; renderTwoCol('bilanInitial'); }
+  else if(key === 'journal'){ state.journal = { entries:[blankJournalEntry()] }; renderJournal(); }
+  else if(key === 'grandlivre'){ state.grandlivre = { accounts:[blankGlAccount(), blankGlAccount(), blankGlAccount()] }; renderGrandLivre(); }
+  else if(key === 'balance'){ state.balance = { rows:[blankBalanceRow()], autoReport:false }; renderBalance(); }
+  else if(key === 'tva'){ state.tva = { rows:[blankTvaRow()], declarationSens:'decaisser', declarationMontant:'' }; renderTva(); }
+  else if(key === 'resultat'){ state.resultat = { charges:[blankPoste()], produits:[blankPoste()] }; renderTwoCol('resultat'); }
+  else if(key === 'bilanFinal'){ state.bilanFinal = { actif:[blankPoste()], passif:[blankPoste()] }; renderTwoCol('bilanFinal'); }
+  state.completed[key] = false;
+  document.getElementById('completeCheckbox').checked = false;
+  refreshStepperDone();
+  persist();
+});
+
+function downloadSnapshot(){
+  const key = STEPS[activeStepIdx].key;
+  const label = STEPS[activeStepIdx].label;
+  let body = '';
+
+  const twoColHtml = (model, leftKey, rightKey, leftTitle, rightTitle) => {
+    const rows = (arr) => arr.map(r => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 12px;font-size:14px;"><span>${escapeHtml(r.compte)}</span><span style="flex:1;">${escapeHtml(r.libelle)}</span><span>${escapeHtml(r.montant)}</span></div>`).join('');
+    return `<div style="display:flex;border:1px solid #C9C2AD;">
+      <div style="width:50%;border-right:1.5px solid #22201A;"><div style="text-align:center;font-weight:bold;padding:8px;">${leftTitle}</div>${rows(model[leftKey])}</div>
+      <div style="width:50%;"><div style="text-align:center;font-weight:bold;padding:8px;">${rightTitle}</div>${rows(model[rightKey])}</div>
+    </div>`;
+  };
+
+  if(key === 'bilanInitial') body = `<h1 style="text-align:center;font-size:18px;">Bilan initial</h1>` + twoColHtml(state.bilanInitial,'actif','passif','ACTIF','PASSIF');
+  else if(key === 'bilanFinal') body = `<h1 style="text-align:center;font-size:18px;">Bilan final</h1>` + twoColHtml(state.bilanFinal,'actif','passif','ACTIF','PASSIF');
+  else if(key === 'resultat') body = `<h1 style="text-align:center;font-size:18px;">Compte de résultat</h1>` + twoColHtml(state.resultat,'charges','produits','CHARGES','PRODUITS');
+  else if(key === 'journal'){
+    body = `<h1 style="text-align:center;font-size:18px;">Journal comptable</h1>` + state.journal.entries.map((entry,idx) => {
+      const lines = entry.lines.map(l => `<tr><td style="padding:5px 10px;">${escapeHtml(l.compte)}</td><td style="padding:5px 10px;">${escapeHtml(l.libelle)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(l.debit)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(l.credit)}</td></tr>`).join('');
+      return `<div style="border:1px solid #C9C2AD;margin-bottom:16px;"><div style="padding:8px 12px;border-bottom:1px solid #C9C2AD;"><b>Écriture ${idx+1}</b> — ${escapeHtml(entry.date)}</div><table style="width:100%;border-collapse:collapse;font-size:14px;"><tbody>${lines}</tbody></table><div style="padding:6px 12px;font-size:12px;color:#5B6660;">Pièce n° ${escapeHtml(entry.piece)}</div></div>`;
+    }).join('');
+  } else if(key === 'grandlivre'){
+    body = `<h1 style="text-align:center;font-size:18px;">${escapeHtml(state.glTitle)}</h1><div style="text-align:center;">` + state.grandlivre.accounts.map(acc => {
+      const rows = (side) => acc[side].map(r => `<div style="display:flex;justify-content:space-between;padding:2px 10px;font-size:13px;"><span>${escapeHtml(r.ref)}</span><span>${escapeHtml(r.amount)}</span></div>`).join('');
+      return `<div style="width:260px;display:inline-block;vertical-align:top;margin:0 16px 22px 0;text-align:left;">
+        <div style="text-align:center;font-weight:bold;padding-bottom:6px;">${escapeHtml(acc.num)} - ${escapeHtml(acc.name)}</div>
+        <div style="border-top:1.5px solid #22201A;display:flex;"><div style="width:50%;border-right:1.5px solid #22201A;">${rows('debit')}</div><div style="width:50%;">${rows('credit')}</div></div>
+      </div>`;
+    }).join('') + `</div>`;
+  } else if(key === 'balance'){
+    const rows = state.balance.rows.map(r => `<tr><td style="padding:5px 10px;">${escapeHtml(r.compte)}</td><td style="padding:5px 10px;">${escapeHtml(r.libelle)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.debit)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.credit)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.sd)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.sc)}</td></tr>`).join('');
+    body = `<h1 style="text-align:center;font-size:18px;">Balance des comptes</h1><table style="width:100%;border-collapse:collapse;font-size:14px;border:1px solid #C9C2AD;"><thead><tr style="font-size:11px;text-transform:uppercase;"><th style="padding:6px 10px;text-align:left;">N°</th><th style="padding:6px 10px;text-align:left;">Intitulé</th><th style="padding:6px 10px;">Débit</th><th style="padding:6px 10px;">Crédit</th><th style="padding:6px 10px;">SD</th><th style="padding:6px 10px;">SC</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } else if(key === 'tva'){
+    const typeLabel = (t) => t === 'deductible' ? 'Déductible' : 'Collectée';
+    const rows = state.tva.rows.map(r => `<tr><td style="padding:5px 10px;">${escapeHtml(r.label)}</td><td style="padding:5px 10px;">${typeLabel(r.type)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.ht)}</td><td style="padding:5px 10px;text-align:center;">${escapeHtml(r.taux)} %</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.tva)}</td><td style="padding:5px 10px;text-align:right;">${escapeHtml(r.ttc)}</td></tr>`).join('');
+    const sensLabel = state.tva.declarationSens === 'credit' ? 'Crédit de TVA' : 'TVA à décaisser';
+    body = `<h1 style="text-align:center;font-size:18px;">Calculs de TVA</h1><table style="width:100%;border-collapse:collapse;font-size:14px;border:1px solid #C9C2AD;"><thead><tr style="font-size:11px;text-transform:uppercase;"><th style="padding:6px 10px;text-align:left;">Opération</th><th style="padding:6px 10px;">Type</th><th style="padding:6px 10px;">HT</th><th style="padding:6px 10px;">Taux</th><th style="padding:6px 10px;">TVA</th><th style="padding:6px 10px;">TTC</th></tr></thead><tbody>${rows}</tbody></table><p style="margin-top:14px;"><b>Déclaration :</b> ${sensLabel} = ${escapeHtml(state.tva.declarationMontant)}</p>`;
+  }
+
+  const full = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${escapeHtml(label)}</title></head><body style="font-family:Georgia,serif;background:#F7F4EC;color:#1F2A24;padding:30px;">${body}</body></html>`;
+  const blob = new Blob([full], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+  a.href = url; a.download = `${key}-${stamp}.html`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+document.getElementById('downloadBtn').addEventListener('click', downloadSnapshot);
+
+/* Sauvegarde de sécurité lorsque la page est quittée. */
+window.addEventListener('pagehide', () => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({state, activeStepIdx}));
+  } catch(e) {
+    console.error('Erreur de sauvegarde à la fermeture', e);
+  }
+});
+
+
+/* ============================================================
+   V5 : REPORT AUTOMATIQUE, PRÉSENTATION DCG UE 9, NOTES
+   ============================================================ */
+const ST = c => String(c||'').trim();
+/* ---- Présentation « DCG UE 9 » ---- */
+const GROUPS = {
+  actif:{t:['Actif immobilisé','Stocks et en-cours','Créances','Disponibilités','Autres postes'], f:c=>({'2':0,'3':1,'4':2,'5':3}[c[0]]??4)},
+  passif:{t:['Capitaux propres','Dettes financières','Dettes d’exploitation et diverses','Concours bancaires','Autres postes'], f:c=>/^1[67]/.test(c)?1:c[0]==='1'?0:c[0]==='4'?2:c[0]==='5'?3:4},
+  charges:{t:['Charges d’exploitation','Charges financières','Charges exceptionnelles','Impôt sur les bénéfices','Autres charges'], f:c=>/^6[0-5]/.test(c)?0:/^66/.test(c)?1:/^67/.test(c)?2:/^69/.test(c)?3:4},
+  produits:{t:['Produits d’exploitation','Produits financiers','Produits exceptionnels','Autres produits'], f:c=>/^7[0-5]/.test(c)?0:/^76/.test(c)?1:/^77/.test(c)?2:3}
+};
+function renderPres(mk){
+  const cfg = TWO_COL_CONFIG[mk], panel = document.getElementById('panel-'+mk); if(!cfg||!panel) return;
+  let box = document.getElementById('pres-'+mk);
+  if(!box){ box = document.createElement('div'); box.id='pres-'+mk; box.className='pres'; panel.appendChild(box); }
+  const side = key => {
+    const g = GROUPS[key], bk = g.t.map(()=>[]);
+    state[mk][key].forEach(r => { if(parseNum(r.montant)||ST(r.libelle)) bk[g.f(ST(r.compte))].push(r); });
+    let tot=0, h=''; const sums = bk.map(b=>b.reduce((x,r)=>x+parseNum(r.montant),0));
+    bk.forEach((b,i) => { if(!b.length) return; tot+=sums[i];
+      h += `<div class="pg">${g.t[i]}</div>` + b.map(r=>`<div class="pr"><span>${escapeHtml(ST(r.compte))}</span><span>${escapeHtml(r.libelle)}</span><span>${fmt(parseNum(r.montant))}</span></div>`).join('') + `<div class="ps"><span>Total ${g.t[i].toLowerCase()}</span><span>${fmt(sums[i])}</span></div>`; });
+    return {h,tot,sums};
+  };
+  const L = side(cfg.leftKey), R = side(cfg.rightKey);
+  if(!L.tot && !R.tot){ box.style.display='none'; return; }
+  box.style.display='';
+  const isRes = mk==='resultat';
+  const title = isRes ? 'Compte de résultat de l’exercice' : (mk==='bilanInitial' ? 'Bilan d’ouverture' : 'Bilan de clôture');
+  const names = isRes ? ['CHARGES','PRODUITS'] : ['ACTIF','PASSIF'];
+  let extra = '';
+  if(isRes){
+    const e = R.sums[0]-L.sums[0], f = R.sums[1]-L.sums[1], x = R.sums[2]-L.sums[2], net = R.tot-L.tot;
+    extra = `<div class="psum"><div><span>Résultat d’exploitation</span><b>${fmt(e)}</b></div><div><span>Résultat financier</span><b>${fmt(f)}</b></div><div><span>Résultat exceptionnel</span><b>${fmt(x)}</b></div><div><span>Résultat avant impôt</span><b>${fmt(e+f+x)}</b></div><div><span><b>Résultat net (${net>=0?'bénéfice':'perte'})</b></span><b>${fmt(net)}</b></div></div>`;
+  }
+  box.innerHTML = `<h3>${title}</h3><div class="sub">Présentation DCG — UE 9 · en euros</div>
+    <div class="pcols"><div class="pcol"><div class="ptitle">${names[0]}</div>${L.h}<div class="pf"><span>TOTAL ${names[0]}</span><span>${fmt(L.tot)}</span></div></div>
+    <div class="pcol"><div class="ptitle">${names[1]}</div>${R.h}<div class="pf"><span>TOTAL ${names[1]}</span><span>${fmt(R.tot)}</span></div></div></div>${extra}`;
+}
+
+/* ---- Notes ---- */
+const noteStep = document.getElementById('noteStep'), noteGen = document.getElementById('noteGen');
+function loadNotes(){
+  state.notes = state.notes || {};
+  noteStep.value = state.notes[STEPS[activeStepIdx].key] || '';
+  noteGen.value = state.notes._general || '';
+  document.getElementById('noteStepLbl').textContent = STEPS[activeStepIdx].label;
+}
+noteStep.addEventListener('input', () => { state.notes[STEPS[activeStepIdx].key] = noteStep.value; persist(); });
+noteGen.addEventListener('input', () => { state.notes._general = noteGen.value; persist(); });
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  buildStepper();
+  const loaded = loadFromStorage();
+  if(!loaded){ state = freshState(); }
+  renderTwoCol('bilanInitial');
+  renderJournal();
+  renderGrandLivre();
+  renderBalance();
+  renderTva();
+  renderTwoCol('resultat');
+  renderTwoCol('bilanFinal');
+  goToStep(activeStepIdx || 0);
+})();
+</script>
+</body>
+</html>
