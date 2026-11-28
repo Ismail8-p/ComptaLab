@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Entraînement comptable — Cycle complet (version finale)</title>
+<title>ComptaLAB — Entraînement comptable DCG</title>
 <style>
   :root{
     --paper:#F7F4EC; --paper-2:#FFFFFF; --ink:#1F2A24; --ink-soft:#5B6660;
@@ -18,7 +18,7 @@
   header p{ margin:4px 0 0; font-family: Arial, sans-serif; font-size:13px; color:var(--ink-soft); }
   .toolbar{ display:flex; gap:8px; font-family:Arial, sans-serif; }
   button{ font-family:Arial, sans-serif; font-size:13px; background:var(--paper-2); border:1px solid var(--rule-strong); color:var(--ink); padding:8px 14px; border-radius:3px; cursor:pointer; }
-  button:hover{background:#EFEADA;}
+  button:hover{background:var(--paper-4);}
   button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
   button.primary:hover{background:#5A3D22;}
   button.ghost{border-color:var(--rule);color:var(--ink-soft);}
@@ -34,9 +34,9 @@
   .step-btn:last-child{border-right:none;}
   .step-btn .n{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--rule); color:#fff; font-size:10px; font-weight:bold; margin-right:5px; }
   .step-btn.active{ background:var(--accent); color:#fff; font-weight:bold; }
-  .step-btn.active .n{ background:#fff; color:var(--accent); }
+  .step-btn.active .n{ background:var(--paper-2); color:var(--accent); }
   .step-btn.done .n{ background:var(--ok-text); }
-  .step-btn:hover:not(.active){ background:#EFEADA; }
+  .step-btn:hover:not(.active){ background:var(--paper-4); }
 
   .note{
     font-family:Arial, sans-serif; font-size:12.5px; color:var(--ink-soft);
@@ -70,10 +70,10 @@
   table{width:100%;border-collapse:collapse;}
   thead th{ font-family:Arial, sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.6px; color:var(--ink-soft); text-align:left; padding:8px 12px; border-bottom:1px solid var(--rule); }
   thead th.num-col{text-align:right;}
-  tbody td{ padding:0; border-bottom:1px solid #EDE8D8; vertical-align:middle; }
+  tbody td{ padding:0; border-bottom:1px solid var(--rule-soft); vertical-align:middle; }
   tbody tr:last-child td{border-bottom:none;}
   td .cell{ padding:9px 12px; font-size:15px; min-height:16px; outline:none; }
-  td .cell:focus{background:#FBF8EE;}
+  td .cell:focus{background:var(--paper-3);}
   td .cell:empty:before{ content:attr(data-placeholder); color:var(--ink-soft); opacity:.5; font-style:italic; }
   td.compte .cell{font-variant-numeric:tabular-nums;}
   td.libelle .cell{padding-left:12px;}
@@ -84,7 +84,7 @@
   td.del button{ border:none;background:none;color:var(--ink-soft); font-size:15px;padding:4px;cursor:pointer; }
   td.del button:hover{color:var(--bad-text);}
 
-  .entry-foot{ display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:#FBF9F1; border-top:1px solid var(--rule); font-family:Arial, sans-serif; flex-wrap:wrap; gap:8px; }
+  .entry-foot{ display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:var(--paper-3); border-top:1px solid var(--rule); font-family:Arial, sans-serif; flex-wrap:wrap; gap:8px; }
   .piece{ display:flex; align-items:center; gap:6px; font-size:13px; font-style:italic; color:var(--ink-soft); }
   .piece input{ border:none;border-bottom:1px dashed var(--rule);background:transparent; font-family:Georgia,serif;font-style:italic;font-size:13px; padding:2px 4px;color:var(--ink);width:180px; }
   .piece input:focus{outline:none;border-bottom:1px solid var(--accent);}
@@ -94,7 +94,7 @@
   .badge{ font-size:11px; font-weight:bold; letter-spacing:0.4px; padding:4px 9px; border-radius:10px; white-space:nowrap; }
   .badge.ok{background:var(--ok-bg);color:var(--ok-text);}
   .badge.bad{background:var(--bad-bg);color:var(--bad-text);}
-  .badge.neutral{background:#EDEAE0;color:var(--ink-soft);}
+  .badge.neutral{background:var(--paper-4);color:var(--ink-soft);}
 
   .addline{ padding:8px 16px 14px; font-family:Arial, sans-serif; }
   .addline button{font-size:12px;}
@@ -161,9 +161,9 @@
 
   /* ---- Balance table ---- */
   .bal-table{ width:100%; border-collapse:collapse; background:var(--paper-2); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
-  .bal-table thead th{ background:#FBF9F1; }
+  .bal-table thead th{ background:var(--paper-3); }
   .bal-table td.cell, .bal-table th{ font-size:14px; }
-  .bal-table tfoot td{ font-family:Arial, sans-serif; font-size:12.5px; font-weight:bold; padding:9px 12px; border-top:2px solid var(--rule-strong); background:#FBF9F1; text-align:right; }
+  .bal-table tfoot td{ font-family:Arial, sans-serif; font-size:12.5px; font-weight:bold; padding:9px 12px; border-top:2px solid var(--rule-strong); background:var(--paper-3); text-align:right; }
   .bal-table tfoot td:first-child, .bal-table tfoot td:nth-child(2){text-align:left;}
 
   .bal-tools{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:12px; font-family:Arial, sans-serif; font-size:13px; color:var(--ink-soft); }
@@ -174,8 +174,8 @@
 
   /* ---- TVA ---- */
   .tva-table{ width:100%; border-collapse:collapse; background:var(--paper-2); border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
-  .tva-table th{ font-family:Arial, sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-soft); text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule); background:#FBF9F1; }
-  .tva-table td{ padding:0; border-bottom:1px solid #EDE8D8; vertical-align:middle; }
+  .tva-table th{ font-family:Arial, sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--ink-soft); text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule); background:var(--paper-3); }
+  .tva-table td{ padding:0; border-bottom:1px solid var(--rule-soft); vertical-align:middle; }
   .tva-table select{ font-family:Georgia,serif; font-size:14px; border:none; background:transparent; padding:9px 10px; outline:none; width:100%; }
   .tva-check{ font-family:Arial, sans-serif; font-size:11px; padding:9px 10px; white-space:nowrap; }
 
@@ -193,7 +193,7 @@
     padding:6px 10px; min-width:110px; text-align:right; outline:none; background:var(--paper);
   }
   .tva-decl-answer .cell:empty:before{ content:attr(data-placeholder); color:var(--ink-soft); opacity:.5; font-style:italic; }
-  .tva-decl-answer .cell:focus{ background:#FBF8EE; }
+  .tva-decl-answer .cell:focus{ background:var(--paper-3); }
 
   .footer-actions{ display:flex; justify-content:center; margin-top:14px; }
 
@@ -205,7 +205,7 @@
   }
   @media print{
     .toolbar, .stepper, .note, .bal-tools, .complete-row, .step-nav, .addline, .footer-actions, td.del, .t-addline, .acc-remove, .t-row .del, .l2-addline, .l2-row .del{display:none !important;}
-    body{background:#fff;padding:0;}
+    body{background:var(--paper-2);padding:0;}
     .entry, .account{break-inside:avoid;}
     .panel{display:block !important;margin-bottom:40px;}
   }
@@ -220,13 +220,13 @@
   .opts{display:flex;gap:10px 22px;flex-wrap:wrap;margin-bottom:14px;font-family:Arial,sans-serif;font-size:13px;}
   .sw{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;background:var(--paper-2);border:1px solid var(--rule);border-radius:20px;padding:6px 14px 6px 8px;}
   .sw input{display:none;} .sw i{width:30px;height:17px;border-radius:9px;background:var(--rule);position:relative;transition:background .25s;flex:none;}
-  .sw i:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .25s;}
+  .sw i:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--paper-2);transition:transform .25s;}
   .sw input:checked+i{background:var(--ok-text);} .sw input:checked+i:after{transform:translateX(13px);}
   body.no-totals .totals,body.no-totals .acc-foot,body.no-totals .ledger2-foot,body.no-totals .status-row,body.no-totals .bal-table tfoot,body.no-totals .tva-decl-refs,body.no-totals .ps,body.no-totals .pf,body.no-totals .psum{visibility:hidden;}
   .panel.locked .cell,.panel.locked [contenteditable],.panel.locked input{pointer-events:none;}
   .panel.locked button,.panel.locked .l2-addline,.panel.locked .bal-tools,.panel.locked .footer-actions{display:none!important;}
   .lock-banner{font:12.5px Arial,sans-serif;color:var(--ok-text);background:var(--ok-bg);border-radius:4px;padding:8px 12px;margin-bottom:12px;}
-  .pres{margin-top:26px;background:#fff;border:1px solid var(--rule-strong);padding:18px 22px;font-family:Georgia,serif;}
+  .pres{margin-top:26px;background:var(--paper-2);border:1px solid var(--rule-strong);padding:18px 22px;font-family:Georgia,serif;}
   .pres h3{text-align:center;margin:0 0 3px;font-size:16px;}
   .pres .sub{text-align:center;font:11px Arial,sans-serif;color:var(--ink-soft);margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px;}
   .pcols{display:flex;border-top:2px solid var(--rule-strong);} .pcol{width:50%;padding:0 14px 8px;} .pcol:first-child{border-right:1.5px solid var(--rule-strong);}
@@ -242,21 +242,141 @@
   .notes summary{cursor:pointer;font-size:13px;font-weight:bold;}
   .notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;} @media(max-width:700px){.notes-grid{grid-template-columns:1fr}}
   .notes label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);}
-  .notes textarea{width:100%;min-height:110px;margin-top:4px;border:1px solid var(--rule);border-radius:3px;background:#FBF9F1;font:14px Georgia,serif;padding:8px;resize:vertical;}
+  .notes textarea{width:100%;min-height:110px;margin-top:4px;border:1px solid var(--rule);border-radius:3px;background:var(--paper-3);font:14px Georgia,serif;padding:8px;resize:vertical;}
   #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:13px Arial,sans-serif;padding:10px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:all .4s;z-index:9;}
   #toast.show{opacity:1;transform:translate(-50%,0);}
   @media print{.toolbar,.opts,.stepper,.step-nav,.notes,.complete-row,#toast,.note{display:none!important}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   :root{--ink:#000;}
-  body,.cell,.entry-head input[type=text],.piece input,.acc-head input,.title-line input,.t-row .ref,.t-row .amt,.l2-row .cpt,.l2-row .lib,.l2-row .amt,.tva-table select,.pr,.pr span,.ps,.pf,.pcol,.ptitle,.bal-table td{color:#000!important;}
+  body,.cell,.entry-head input[type=text],.piece input,.acc-head input,.title-line input,.t-row .ref,.t-row .amt,.l2-row .cpt,.l2-row .lib,.l2-row .amt,.tva-table select,.pr,.pr span,.ps,.pf,.pcol,.ptitle,.bal-table td{color:var(--ink)!important;}
+
+  /* ===== ComptaLAB : navigation, accueil, générateur, paramètres, énoncé épinglé ===== */
+  .topnav{position:sticky;top:0;z-index:40;margin:-36px -22px 26px;padding:12px 22px;background:var(--paper-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-family:Arial,sans-serif}
+  .brand{font:bold 18px Georgia,serif;color:var(--accent);cursor:pointer;letter-spacing:.3px}
+  .topnav .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .topnav .tabs button{border:0;background:transparent;font:600 14px Arial,sans-serif;padding:8px 14px;border-radius:20px;cursor:pointer;color:var(--ink-soft)}
+  .topnav .tabs button:hover{background:var(--paper)} .topnav .tabs button.hot{border:1.5px solid var(--accent);color:var(--accent);font-weight:700}
+  .topnav .tabs button.on{background:var(--accent);color:#fff}
+  .pinbtn{margin-left:auto;border:1px solid var(--accent);background:var(--paper-2);color:var(--accent);font:600 13px Arial,sans-serif;padding:7px 14px;border-radius:20px;cursor:pointer}
+  .view{display:none;max-width:1080px;margin:0 auto;animation:vin .35s ease both} @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .view h1{font-size:30px;font-weight:400;margin:0 0 8px} .lead{font:17px/1.55 Georgia,serif;color:var(--ink-soft);max-width:680px;margin:0 0 20px}
+  .eyebrow{font:bold 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin:0 0 10px}
+  .hero{padding:34px 0 18px} .hero h1{font-size:46px;line-height:1.1} .cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:12px 0 26px}
+  .card{background:var(--paper-2);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+  .card h3{margin:0 0 6px;font-size:18px;font-weight:bold} .card p{margin:0;font:14px/1.5 Arial,sans-serif;color:var(--ink-soft)}
+  .sec{font:bold 13px Arial,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-soft);margin:26px 0 10px}
+  .path{display:flex;flex-wrap:wrap;gap:8px;font:600 14px Arial,sans-serif} .path span{background:var(--paper-2);border:1px solid var(--rule);border-radius:20px;padding:7px 14px} .path span i{font-style:normal;color:var(--accent);margin-right:6px}
+  .subtabs{display:flex;gap:6px;margin:6px 0 10px;border-bottom:2px solid var(--rule-strong)}
+  .subtabs button{border:0;background:transparent;font:bold 15px Arial,sans-serif;padding:10px 20px;cursor:pointer;color:var(--ink-soft);border-radius:6px 6px 0 0}
+  .subtabs button.on{background:var(--accent);color:#fff}
+  .lvd{font:15px Arial,sans-serif;color:var(--ink-soft);margin:0 0 6px}
+  .en{font:15px/1.55 Georgia,serif} .enh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}
+  .lvb{font:bold 11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.6px;background:var(--ok-bg);color:var(--ok-text);padding:4px 10px;border-radius:12px}
+  .en h4{margin:16px 0 6px;font:bold 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+  .en ol{margin:0;padding-left:22px} .en li{margin:3px 0}
+  .enbil{display:grid;grid-template-columns:1fr 1fr;gap:14px} .en table{width:100%;border-collapse:collapse;font-size:14px}
+  .en caption{font:bold 12px Arial,sans-serif;letter-spacing:.6px;text-align:left;padding:4px 0;border-bottom:2px solid var(--rule-strong)}
+  .en td{padding:3px 6px;border-bottom:1px solid var(--rule-soft)} .en td.n{text-align:right;font-variant-numeric:tabular-nums} .en tr.t td{font-weight:bold;border-top:1.5px solid var(--rule-strong)}
+  .en details{margin-top:14px;font-family:Arial,sans-serif;font-size:14px} .en summary{cursor:pointer;font-weight:bold;color:var(--accent)} .cor{margin:8px 0}
+  .form label{display:block;font:bold 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);margin:14px 0 4px}
+  .form input[type=text],.form input[type=email],.form select,.form textarea{width:100%;max-width:520px;border:1px solid var(--rule);border-radius:4px;background:var(--paper-2);font:15px Georgia,serif;padding:9px 10px}
+  .form textarea{min-height:140px;max-width:640px} .swatches{display:flex;gap:8px} .swatches button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--rule);cursor:pointer} .swatches button.on{box-shadow:0 0 0 2px var(--ink)}
+  .pin{position:fixed;z-index:60;background:var(--paper-2);border:1px solid var(--rule-strong);box-shadow:0 14px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;font-family:Arial,sans-serif;transition:all .3s ease}
+  .pin[hidden]{display:none} .pin-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;background:var(--accent);color:#fff;font-size:13px}
+  .pin-h button{background:transparent;border:0;color:#fff;font-size:16px;cursor:pointer;padding:2px 7px;border-radius:4px} .pin-h button:hover{background:rgba(255,255,255,.2)}
+  .pin-b{padding:14px 16px;overflow:auto;flex:1}
+  .pin.mini{right:20px;bottom:20px;border-radius:24px;overflow:hidden;cursor:pointer} .pin.mini .pin-b,.pin.mini .pin-h span{display:none}
+  .pin.float{right:20px;bottom:20px;width:400px;height:60vh;min-width:280px;min-height:200px;border-radius:8px;resize:both;overflow:hidden}
+  .pin.split{right:0;top:0;bottom:0;width:420px;border-width:0 0 0 2px}
+  body.split{padding-right:440px} body.split .topnav{margin-right:-440px;padding-right:462px}
+  @media(max-width:820px){.pin.split{top:auto;width:100%;height:55vh}body.split{padding-right:22px;padding-bottom:55vh}body.split .topnav{margin-right:-22px;padding-right:22px}.pin.float{width:calc(100% - 40px)}.enbil{grid-template-columns:1fr}.hero h1{font-size:34px}}
+  @media print{.topnav,.pin{display:none!important}}
+
+  :root{--paper-3:#FBF9F1;--paper-4:#EFEADA;--rule-soft:#EDE8D8;--zoom:1}
+  html.dark{color-scheme:dark;--paper:#171816;--paper-2:#222420;--paper-3:#1D1F1C;--paper-4:#2A2C28;--rule-soft:#33352F;--ink:#ECE8DC;--ink-soft:#A9AFA5;--rule:#3B3D37;--rule-strong:#CFC9B5;--ok-bg:#1F3320;--ok-text:#8CCB7C;--bad-bg:#3A211C;--bad-text:#F0907B}
+  .view,#v-exo{zoom:var(--zoom)}
+  .topnav .tabs button.hot.on{background:var(--accent);color:#fff}
+  .pinbtn{margin-left:0} #themeBtn{margin-left:auto;border:1px solid var(--rule);background:var(--paper-2);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:16px}
+  .primary.big{font-size:17px;padding:14px 28px;animation:glow 2.6s ease-in-out infinite} @keyframes glow{50%{box-shadow:0 0 0 9px rgba(107,74,43,.14)}}
+  .gbanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ok-bg);border:1px solid var(--rule);border-radius:6px;padding:10px 14px;margin-bottom:14px;font:14px Arial,sans-serif}
+  .stepcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+  .sc{display:flex;gap:14px;background:var(--paper-2);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .sc:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)} .sc .n{font:bold 28px Georgia,serif;color:var(--accent);width:34px;flex:none}
+  .sc h3{margin:0 0 4px;font-size:16px} .sc p{margin:0;font:13.5px/1.5 Arial,sans-serif;color:var(--ink-soft)} .sc p b{color:var(--ink)}
+  .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 4px}
+  .chip{text-align:left;background:var(--paper-2);border:1.5px solid var(--rule);border-radius:8px;padding:12px 14px;cursor:pointer;font-family:Arial,sans-serif;color:var(--ink);transition:all .2s}
+  .chip b{display:block;font-size:15px;margin-bottom:2px} .chip span{font-size:12.5px;color:var(--ink-soft)}
+  .chip.on{border-color:var(--accent);background:var(--ok-bg);box-shadow:0 0 0 1px var(--accent)} .chip.on b::before{content:"✓ ";color:var(--ok-text)}
+  .pin.drag{transition:none} .pin.float .pin-h,.pin.mini{cursor:grab;touch-action:none} .pin.drag .pin-h,.pin.mini.drag{cursor:grabbing}
+  .nsearch{width:100%;max-width:560px;border:1.5px solid var(--rule);border-radius:24px;background:var(--paper-2);color:var(--ink);font:15px Arial,sans-serif;padding:11px 18px;margin:10px 0 6px}
+  .nsearch:focus{outline:none;border-color:var(--accent)}
+  .cat{font:bold 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin:18px 0 4px}
+  .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:34px;font:13px Arial,sans-serif;color:var(--ink-soft);margin:6px 0}
+  .pill{display:inline-flex;gap:6px;background:var(--accent);color:#fff;border-radius:16px;padding:4px 11px;font:600 13px Arial,sans-serif;margin:2px;cursor:pointer;border:0}
+  .pill:after{content:"×";opacity:.8}
+  .nores{font:14px Arial,sans-serif;color:var(--ink-soft);padding:10px 0}
 </style>
 </head>
 <body>
-<div class="wrap">
+<nav class="topnav"><b class="brand" data-v="home">Σ ComptaLAB</b>
+  <div class="tabs"><button data-v="home">Accueil</button><button data-v="exo">Exercice</button><button data-v="gen" class="hot">🎲 Générer un énoncé</button><button data-v="set">Paramètres</button><button data-v="fb">Avis</button></div>
+  <button id="themeBtn" title="Mode nuit / jour">🌙</button><button class="pinbtn" id="pinBtn" hidden>📌 Énoncé</button></nav>
+
+<section class="view" id="v-home">
+  <div class="hero"><p class="eyebrow">Entraînement comptable · DCG UE 9</p>
+    <h1 id="hi">Maîtrise les mécanismes, pas la recopie.</h1>
+    <p class="lead">ComptaLAB t’accompagne du bilan d’ouverture au bilan de clôture : tu saisis, le site vérifie l’équilibre, les soldes et la TVA au fur et à mesure.</p>
+    <div class="cta"><button class="primary big" data-go="gen">🎲 Générer un énoncé</button><button class="ghost" id="resume" data-go="exo">Commencer l’exercice</button></div></div>
+  <div class="cards">
+    <div class="card"><h3>📒 7 étapes dans l’ordre</h3><p>Bilan initial, journal, grand livre, balance, TVA, compte de résultat et bilan final, avec présentation DCG UE 9.</p></div>
+    <div class="card"><h3>🎲 Énoncés à volonté</h3><p>Facile, intermédiaire ou difficile : un nouvel énoncé avec bilan d’ouverture, opérations et corrigé en un clic.</p></div>
+    <div class="card"><h3>📌 L’énoncé sous la main</h3><p>Garde-le en mini coin, en fenêtre flottante ou en écran partagé pendant que tu travailles dans les autres onglets.</p></div>
+    <div class="card"><h3>✅ Contrôles en direct</h3><p>Équilibre des écritures, totaux et soldes calculés. Sauvegarde automatique dans ton navigateur.</p></div>
+  </div>
+  <h3 class="sec">Les 7 étapes, en clair — clique pour y aller</h3><div class="stepcards"><div class="sc" data-go="exo" data-step="0"><div class="n">1</div><div><h3>Bilan initial</h3><p><b>La photographie du patrimoine au premier jour.</b> <b>Actif</b> : ce que possède l’entreprise (matériel, créances, banque). <b>Passif</b> : ce qu’elle doit (capital, emprunts, dettes). Actif = Passif.</p></div></div><div class="sc" data-go="exo" data-step="1"><div class="n">2</div><div><h3>Journal</h3><p><b>Le livre chronologique des opérations.</b> Chaque opération devient une écriture : <b>débit</b> = emploi, <b>crédit</b> = ressource. Total débit = total crédit, avec la pièce justificative.</p></div></div><div class="sc" data-go="exo" data-step="2"><div class="n">3</div><div><h3>Grand livre</h3><p><b>Le reclassement des écritures par compte.</b> Comptes en T : débit à gauche, crédit à droite. On reporte les soldes à nouveau (S.A.N) puis on calcule le <b>solde</b> de chaque compte.</p></div></div><div class="sc" data-go="exo" data-step="3"><div class="n">4</div><div><h3>Balance</h3><p><b>Le contrôle de tous les comptes en un tableau.</b> Total débit, total crédit, solde débiteur (SD) ou créditeur (SC). Les colonnes doivent s’équilibrer avant de passer aux états de synthèse.</p></div></div><div class="sc" data-go="exo" data-step="4"><div class="n">5</div><div><h3>TVA</h3><p><b>Le calcul de la taxe due à l’État.</b> <b>TVA collectée</b> (sur les ventes) − <b>TVA déductible</b> (sur les achats) = TVA à décaisser, ou crédit de TVA à reporter.</p></div></div><div class="sc" data-go="exo" data-step="5"><div class="n">6</div><div><h3>Compte de résultat</h3><p><b>Ce que l’entreprise a gagné ou perdu.</b> Charges (classe 6) et produits (classe 7) de l’exercice. Produits − charges = <b>résultat</b> (bénéfice ou perte), présenté par rubriques.</p></div></div><div class="sc" data-go="exo" data-step="6"><div class="n">7</div><div><h3>Bilan final</h3><p><b>La photographie du patrimoine à la clôture.</b> Soldes des comptes de bilan (classes 1 à 5) + résultat de l’exercice. Actif = Passif, comme à l’ouverture.</p></div></div></div>
+  <p class="lead" style="margin-top:28px;font-size:14px">Outil pédagogique, sans valeur de conseil comptable.</p>
+</section>
+
+<section class="view" id="v-gen">
+  <h1>Générer un énoncé</h1>
+  <p class="lead">Un énoncé complet : bilan d’ouverture, opérations de la période et travail à faire. Le corrigé des écritures est disponible en bas.</p>
+  <div class="subtabs" id="lv"><button data-l="0" class="on">Facile</button><button data-l="1">Intermédiaire</button><button data-l="2">Difficile</button><button data-l="3">🎯 Choisis tes notions</button></div>
+  <p class="lvd" id="lvd"></p>
+  <div id="notions" hidden><input type="search" class="nsearch" id="nq" placeholder="🔍 Cherche une notion : escompte, CCA, devises, salaire, effets…" autocomplete="off"><div class="selbar" id="selbar"></div><div id="chips"></div></div>
+  <div class="cta"><button class="primary" id="genBtn">🎲 Générer un énoncé</button></div>
+  <div class="card" id="enBox" hidden></div>
+  <div class="cta" id="enAct" hidden><button class="primary" id="enFloat">📌 Garder sous la main</button><button class="ghost" id="enSplit">◧ Écran partagé</button><button class="ghost" id="enFill">Pré-remplir mon bilan d’ouverture</button><button class="ghost" onclick="window.print()">Imprimer</button></div>
+</section>
+
+<section class="view form" id="v-set">
+  <h1>Paramètres</h1><p class="lead">Personnalise le site. Les réglages sont enregistrés dans ton navigateur.</p>
+  <label>Ton prénom (affiché sur l’accueil)</label><input type="text" id="sName" maxlength="30">
+  <label>Thème</label><select id="sTheme"><option value="light">Clair</option><option value="dark">Nuit</option><option value="auto">Automatique (selon ton appareil)</option></select>
+  <label>Couleur d’accent</label><div class="swatches" id="sAcc"></div>
+  <label>Taille d’affichage</label><select id="sZoom"><option value="90">Compacte (90 %)</option><option value="100">Normale (100 %)</option><option value="110">Confortable (110 %)</option><option value="120">Grande (120 %)</option></select>
+  <label>Taux de TVA des énoncés générés</label><select id="sTva"><option value="20">20 %</option><option value="10">10 %</option><option value="5.5">5,5 %</option></select>
+  <label><input type="checkbox" id="sTips"> Afficher l’aide sous chaque étape</label>
+  <label>Mes données</label><div class="cta" style="margin-top:0"><button class="ghost" id="sExp">Exporter (sauvegarde)</button><button class="ghost" id="sImpB">Importer</button><input type="file" id="sImp" accept="application/json" hidden><button class="ghost" id="sDel">Tout effacer</button></div>
+</section>
+
+<section class="view form" id="v-fb">
+  <h1>Ton avis</h1><p class="lead">Une idée, un bug, un compliment ? Ton message m’arrive directement par e-mail.</p>
+  <label>Type</label><select id="fbType"><option>Suggestion</option><option>Bug</option><option>Compliment</option><option>Autre</option></select>
+  <label>Ton nom (facultatif)</label><input type="text" id="fbName">
+  <label>Ton e-mail pour la réponse (facultatif)</label><input type="email" id="fbMail">
+  <label>Message</label><textarea id="fbMsg" placeholder="Ce que tu aimerais voir ou améliorer…"></textarea>
+  <div class="cta"><button class="primary" id="fbSend">✉️ Envoyer</button><button class="ghost" id="fbCopy">Copier le message</button></div>
+  <p class="lvd">Le bouton ouvre ton application mail avec le message prêt à envoyer.</p>
+</section>
+
+<aside class="pin" id="pin" hidden><div class="pin-h"><b id="pinT">📄 Énoncé</b><span><button data-m="mini" title="Réduire">▁</button><button data-m="float" title="Fenêtre flottante">⧉</button><button data-m="split" title="Écran partagé">◧</button><button data-m="off" title="Masquer">✕</button></span></div><div class="pin-b" id="pinB"></div></aside>
+
+<div class="wrap" id="v-exo" style="display:none"><div class="gbanner" id="gBanner">🎲 Pas d’énoncé sous la main ? <button class="primary" data-go="gen">Générer un énoncé</button></div>
 
   <header>
     <div>
-      <h1>Entraînement comptable — cycle complet</h1>
+      <h1>L’exercice — cycle comptable complet</h1>
       <p>Du bilan d'ouverture au bilan de clôture, dans l'ordre d'un exercice DCG</p>
     </div>
     <div class="toolbar">
@@ -1252,6 +1372,207 @@ noteGen.addEventListener('input', () => { state.notes._general = noteGen.value; 
   renderTwoCol('bilanFinal');
   goToStep(activeStepIdx || 0);
 })();
+</script>
+<script>
+/* ===== ComptaLAB : shell, générateur d'énoncés, énoncé épinglé, paramètres, avis ===== */
+const $=id=>document.getElementById(id);
+state.settings=Object.assign({name:'',accent:'#6B4A2B',zoom:100,tva:20,tips:true,theme:'light',notions:[]},state.settings||{});
+const ST_=()=>state.settings, save=()=>{try{persist()}catch(e){}};
+function say(m){const t=$('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(say._t);say._t=setTimeout(()=>t.classList.remove('show'),2600)}
+const VIEWS=['home','exo','gen','set','fb'];
+function showView(v){VIEWS.forEach(x=>{$('v-'+x).style.display=x===v?(x==='exo'?'':'block'):'none'});document.querySelectorAll('.topnav .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='exo')gbUpdate();if(v==='home')homeInit();if(v==='set')setInit();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-step]');if(s)goToStep(+s.dataset.step);const t=e.target.closest('[data-v],[data-go]');if(t)showView(t.dataset.v||t.dataset.go)});
+function homeInit(){
+  const n=ST_().name.trim();$('hi').textContent=n?`Bonjour ${n}, prêt à t’entraîner ?`:'Maîtrise les mécanismes, pas la recopie.';
+  let i=STEPS.findIndex(s=>!(state.completed||{})[s.key]);if(i<0)i=0;
+  const r=$('resume');r.textContent=i>0?`Reprendre — étape ${i+1} · ${STEPS[i].label}`:'Commencer l’exercice';r.onclick=()=>{goToStep(i)};
+}
+/* --- générateur --- */
+const pick=a=>a[Math.floor(Math.random()*a.length)],rr=(a,b,s=100)=>Math.round((a+Math.random()*(b-a))/s)*s,r2=x=>Math.round(x*100)/100;
+const F=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const LV=['Facile','Intermédiaire','Difficile','À la carte'],LVD=['4 opérations courantes : achat, vente, règlement, frais. Un seul taux de TVA.','Une dizaine d’opérations : ventes à crédit, immobilisation, loyer, salaires, emprunt.','Douze opérations : intérêts, avoir, amortissement, et liquidation de la TVA.','Cherche ou coche les notions à travailler (escompte, devises, effets, provisions, paie…) : l’énoncé est construit autour d’elles.'];
+function gen(lv){
+  const k=(+ST_().tva||20)/100,T=x=>r2(x*k),co=pick(['Atelier Lumière','Maison Delmas','Cycles Rivoire','Papeterie du Centre','Éditions Lacroix','Boulangerie Martin']);
+  const mat=rr(4000,9000,500),A=[['218','Matériel de bureau et informatique',mat],['512','Banque',rr(15000,25000,500)]],P=[];let cli=0,four=0,col=0,ded=0,day=2;
+  if(lv>=1){cli=rr(2000,6000,500);four=rr(1000,2500,500);A.push(['411','Clients',cli]);P.push(['164','Emprunts auprès des établissements de crédit',rr(3000,8000,500)],['401','Fournisseurs',four])}
+  P.unshift(['101','Capital',A.reduce((s,x)=>s+x[2],0)-P.reduce((s,x)=>s+x[2],0)]);A.sort((a,b)=>a[0]-b[0]);
+  const ops=[],ent=[],L=(c,l,d,cr)=>({c,l,d:d||0,cr:cr||0}),no=p=>p+'-'+rr(100,999,1),dt=()=>String(day+=1+Math.floor(Math.random()*2)).padStart(2,'0')+'/03';
+  const op=(t,l,d)=>{d=d||dt();ops.push({date:d,text:t});ent.push({date:d,lines:l})};
+  const a=rr(2000,6000,100),ta=T(a),v=rr(4000,9000,100),tv=T(v);ded+=ta;col+=tv;
+  op(`Achat de marchandises à crédit auprès de Duval : ${F(a)} € HT (facture n° ${no('F')}).`,[L('607','Achats de marchandises',a),L('4456','TVA déductible sur autres biens et services',ta),L('401','Fournisseurs',0,a+ta)]);
+  op(`Vente de marchandises ${lv?'à crédit au client Garnier':'encaissée par virement'} : ${F(v)} € HT (facture n° ${no('V')}).`,[L(lv?'411':'512',lv?'Clients':'Banque',v+tv),L('707','Ventes de marchandises',0,v),L('4457','TVA collectée',0,tv)]);
+  const frais=(lib,c,m,t)=>{const x=T(m);ded+=x;op(`${t} : ${F(m)} € HT, réglé par virement.`,[L(c,lib,m),L('4456','TVA déductible sur autres biens et services',x),L('512','Banque',0,m+x)])};
+  if(lv===0){op(`Règlement par virement de la facture du fournisseur Duval : ${F(a+ta)} €.`,[L('401','Fournisseurs',a+ta),L('512','Banque',0,a+ta)]);frais('Services extérieurs : téléphone','626',rr(300,900,50),'Facture de téléphone')}
+  else{
+    op(`Le client Garnier règle par virement la créance d’ouverture : ${F(cli)} €.`,[L('512','Banque',cli),L('411','Clients',0,cli)]);
+    const m=rr(1500,4000,100),tm=T(m);ded+=tm;op(`Achat de matériel informatique réglé par virement : ${F(m)} € HT.`,[L('218','Matériel de bureau et informatique',m),L('4456','TVA déductible sur immobilisations',tm),L('512','Banque',0,m+tm)]);
+    frais('Locations','613',rr(800,1500,50),'Loyer du local');
+    const s=rr(1500,3000,100);op(`Paiement par virement des salaires bruts : ${F(s)} € (cotisations non demandées).`,[L('641','Rémunérations du personnel',s),L('512','Banque',0,s)]);
+    const e=rr(1000,2000,100);op(`Remboursement par virement du capital de l’emprunt : ${F(e)} €.`,[L('164','Emprunts auprès des établissements de crédit',e),L('512','Banque',0,e)]);
+    op(`Règlement par virement de la dette d’ouverture envers les fournisseurs : ${F(four)} €.`,[L('401','Fournisseurs',four),L('512','Banque',0,four)]);
+  }
+  if(lv===2){
+    const i=rr(100,400,50);op(`Intérêts de l’emprunt prélevés par la banque : ${F(i)} €.`,[L('661','Charges d’intérêts',i),L('512','Banque',0,i)]);
+    const r=rr(200,600,100),tr=T(r);ded-=tr;op(`Avoir reçu de Duval pour marchandises défectueuses : ${F(r)} € HT.`,[L('401','Fournisseurs',r+tr),L('609','Rabais, remises et ristournes obtenus',0,r),L('4456','TVA déductible sur autres biens et services',0,tr)]);
+    const d=r2(mat*.2);op(`Dotation aux amortissements du matériel détenu à l’ouverture (valeur d’origine ${F(mat)} €, linéaire 20 %, année pleine).`,[L('6811','Dotations aux amortissements',d),L('2818','Amortissements du matériel',0,d)]);
+  }
+  col=r2(col);ded=r2(ded);
+  if(lv===2)op(`Liquidation de la TVA du mois (collectée ${F(col)} €, déductible ${F(ded)} €).`,[L('4457','TVA collectée',col),L('4456','TVA déductible',0,ded),col>=ded?L('44551','TVA à décaisser',0,r2(col-ded)):L('44567','Crédit de TVA à reporter',r2(ded-col))],'31/03');
+  const q=['Établir le bilan d’ouverture.','Enregistrer les opérations au journal.','Reporter les écritures au grand livre et dresser la balance.'];
+  if(lv>=1)q.push('Calculer la TVA collectée, la TVA déductible et la TVA à décaisser (ou le crédit de TVA).');
+  q.push('Établir le compte de résultat et le bilan de clôture.');
+  if(lv===2)q.push('Justifier le calcul de la dotation aux amortissements.');
+  return {id:rr(1000,9999,1),co,lvl:LV[lv],tva:ST_().tva||20,A,P,ops,ent,q};
+}
+function enHTML(e){
+  const row=a=>a.map(([c,l,m])=>`<tr><td>${c}</td><td>${l}</td><td class="n">${F(m)}</td></tr>`).join(''),tot=a=>F(a.reduce((s,x)=>s+x[2],0));
+  return `<div class="en"><div class="enh"><b>Énoncé n° ${e.id} · ${e.co}</b><span class="lvb">${e.lvl}</span></div>
+  <p>${e.co} tient sa comptabilité selon le plan comptable général. Montants en euros ; taux de TVA applicable : ${e.tva} %. Bilan d’ouverture au 1<sup>er</sup> mars :</p>
+  ${e.notions?`<p><b>Notions travaillées :</b> ${e.notions}</p>`:''}<div class="enbil"><table><caption>ACTIF</caption>${row(e.A)}<tr class="t"><td></td><td>Total</td><td class="n">${tot(e.A)}</td></tr></table><table><caption>PASSIF</caption>${row(e.P)}<tr class="t"><td></td><td>Total</td><td class="n">${tot(e.P)}</td></tr></table></div>
+  <h4>Opérations de la période</h4><ol>${e.ops.map(o=>`<li><b>${o.date}</b> — ${o.text}</li>`).join('')}</ol>
+  <h4>Travail à faire</h4><ol>${e.q.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <details><summary>Voir le corrigé des écritures</summary>${e.ent.map(x=>`<div class="cor"><b>${x.date}</b><table>${x.lines.map(l=>`<tr><td>${l.c}</td><td>${l.l}</td><td class="n">${l.d?F(l.d):''}</td><td class="n">${l.cr?F(l.cr):''}</td></tr>`).join('')}</table></div>`).join('')}</details></div>`;
+}
+
+function ctx(){let day=2;const k=(+ST_().tva||20)/100,ops=[],ent=[];return{T:x=>r2(x*k),ops,ent,st:{col:0,ded:0,reg:[]},L:(c,l,d,cr)=>({c,l,d:d||0,cr:cr||0}),no:p=>p+'-'+rr(100,999,1),op:(t,l,d)=>{if(!d){day=Math.min(28,day+Math.floor(Math.random()*3));d=String(day).padStart(2,'0')+'/03'}ops.push({date:d,text:t});ent.push({date:d,lines:l})}}}
+const TVD='TVA déductible sur autres biens et services',AV='Achats et ventes',TR='Règlements et trésorerie',PE='Personnel',IF='Investissements et financements',DV='Devises',INV='Inventaire de fin d’exercice',CP='Capitaux propres (début DCG 10)',CL='Clôture et réouverture';
+const BASE=[['ventes','Achats et ventes','Marchandises, créances clients',AV,'achat vente facture marchandises client fournisseur 607 707',null],['tva','TVA','Collectée, déductible, liquidation',AV,'tva liquidation decaisser credit 4456 4457',null],['dettes','Dettes fournisseurs et avoirs','Règlements et avoirs reçus',AV,'dette fournisseur avoir 401 609 reglement',null],['frais','Frais généraux','Loyer, téléphone, fournitures',AV,'loyer telephone fournitures charges externes 613 626 606',null],['salaires','Paie : salaires et net à payer','Brut, cotisations, net',PE,'salaire paie brut net cotisations 641 645 421 431',null],['emprunt','Emprunt : remboursement','Capital et intérêts d’un emprunt existant',IF,'emprunt remboursement interets echeance 164 661',null],['immo','Immobilisation et amortissement','Acquisition et dotation linéaire',IF,'immobilisation materiel acquisition amortissement lineaire dotation 218 6811',null],['douteux','Clients douteux','Créance douteuse, dépréciation, perte',INV,'client douteux creance irrecouvrable depreciation perte 416 491 654',null],['capital','Apport en capital','Apport en numéraire des associés',CP,'apport capital associes numeraire 101',null]];
+const EXT=[
+['rrr','Rabais, remises, ristournes','Avoir accordé à un client, TVA régularisée',AV,'rrr rabais remise ristourne avoir client 709 reduction commerciale',(L,T,op,X)=>()=>{const v=rr(3000,7000,100),t=T(v),r=rr(200,600,100),tr=T(r);X.st.col+=t-tr;op(`Vente de marchandises à crédit au client Roche : ${F(v)} € HT.`,[L('411','Clients',v+t),L('707','Ventes de marchandises',0,v),L('4457','TVA collectée',0,t)]);op(`Avoir accordé à Roche pour remise hors facture : ${F(r)} € HT.`,[L('709','Rabais, remises et ristournes accordés',r),L('4457','TVA collectée',tr),L('411','Clients',0,r+tr)])}],
+['escompte','Escompte de règlement','Règlement anticipé, escompte obtenu',AV,'escompte reglement anticipe financier 765 665 reduction financiere',(L,T,op,X)=>()=>{const a=rr(3000,7000,100),ta=T(a),e=r2(a*.02),te=T(e);X.st.ded+=ta-te;op(`Achat de marchandises à crédit auprès de Perrin : ${F(a)} € HT.`,[L('607','Achats de marchandises',a),L('4456',TVD,ta),L('401','Fournisseurs',0,a+ta)]);op(`Règlement anticipé par virement de la facture de Perrin, avec escompte de 2 % sur le HT.`,[L('401','Fournisseurs',a+ta),L('512','Banque',0,r2(a+ta-e-te)),L('765','Escomptes obtenus',0,e),L('4456',TVD,0,te)])}],
+['transport','Frais de transport','Port sur achats, TVA déductible',AV,'transport port franco debours frais accessoires 6241',(L,T,op,X)=>()=>{const m=rr(200,700,50),x=T(m);X.st.ded+=x;op(`Facture du transporteur sur achats de marchandises : ${F(m)} € HT.`,[L('6241','Transports sur achats',m),L('4456',TVD,x),L('401','Fournisseurs',0,m+x)])}],
+['emballages','Emballages consignés','Consignation et restitution',AV,'emballage consigne consignation restitution mali boni 4196',(L,T,op)=>()=>{const c=rr(200,600,50);op(`Livraison à un client d’emballages consignés (${F(c)} € au prix de consignation).`,[L('411','Clients',c),L('4196','Clients – dettes pour emballages consignés',0,c)]);op(`Le client restitue les emballages : la consigne est annulée.`,[L('4196','Clients – dettes pour emballages consignés',c),L('411','Clients',0,c)])}],
+['acomptes','Acomptes sur prestation','Acompte reçu, TVA exigible à l’encaissement',AV,'acompte avance prestation service tva exigible encaissement 4191',(L,T,op,X)=>()=>{const V=rr(4000,8000,100),TV=T(V),a=rr(1000,2000,100),ta=T(a),aT=a+ta;X.st.col+=TV;op(`Acompte reçu par virement pour une prestation de services : ${F(aT)} € TTC.`,[L('512','Banque',aT),L('4191','Clients – avances et acomptes reçus',0,a),L('4457','TVA collectée',0,ta)]);op(`Facture finale de la prestation : ${F(V)} € HT, acompte déduit.`,[L('411','Clients',r2(V+TV-aT)),L('4191','Clients – avances et acomptes reçus',a),L('706','Prestations de services',0,V),L('4457','TVA collectée',0,r2(TV-ta))])}],
+['cb','Carte bancaire et commissions','Encaissement net de commission',TR,'carte bancaire cb commission frais bancaires cheque virement especes 627',(L,T,op,X)=>()=>{const v=rr(500,1500,50),tv=T(v),c=rr(10,40,5);X.st.col+=tv;op(`Ventes réglées par carte bancaire : ${F(v+tv)} € TTC ; la banque retient ${F(c)} € de commission.`,[L('512','Banque',r2(v+tv-c)),L('627','Services bancaires et assimilés',c),L('707','Ventes de marchandises',0,v),L('4457','TVA collectée',0,tv)])}],
+['effets','Effets de commerce','Lettre de change, escompte, agios',TR,'effet commerce lettre change billet ordre escompte agios 413 661 endossement',(L,T,op,X)=>()=>{const v=rr(3000,6000,100),t=T(v),n=r2(v+t),ag=rr(40,120,10),cm=rr(10,30,5);X.st.col+=t;op(`Vente à crédit au client Lemoine : ${F(v)} € HT.`,[L('411','Clients',n),L('707','Ventes de marchandises',0,v),L('4457','TVA collectée',0,t)]);op(`Le client accepte une lettre de change de ${F(n)} € à 60 jours.`,[L('413','Clients – effets à recevoir',n),L('411','Clients',0,n)]);op(`La lettre de change est remise à l’escompte : agios ${F(ag)} €, commission ${F(cm)} € (TVA ignorée).`,[L('512','Banque',r2(n-ag-cm)),L('661','Charges d’intérêts (agios)',ag),L('627','Services bancaires et assimilés',cm),L('413','Clients – effets à recevoir',0,n)])}],
+['rapprochement','Rapprochement bancaire','Régularisations après relevé',TR,'rapprochement bancaire releve frais virement regularisation 471',(L,T,op)=>()=>{const f=rr(20,80,5),v=rr(500,2000,50);op(`Rapprochement bancaire : le relevé fait apparaître des frais bancaires de ${F(f)} € non comptabilisés.`,[L('627','Services bancaires et assimilés',f),L('512','Banque',0,f)]);op(`Rapprochement bancaire : un virement reçu de ${F(v)} €, non identifié, est enregistré en attente.`,[L('512','Banque',v),L('471','Compte d’attente',0,v)])}],
+['cotisations','Paie complète et organismes sociaux','Livre de paie, net, URSSAF',PE,'paie cotisations urssaf retraite charges patronales organismes sociaux 431',(L,T,op)=>()=>{const b=rr(2000,4000,100),sal=r2(b*.22),pat=r2(b*.42),net=r2(b-sal),c=r2(sal+pat);op(`Livre de paie : brut ${F(b)} €, retenues salariales ${F(sal)} €, charges patronales ${F(pat)} €.`,[L('641','Rémunérations du personnel',b),L('645','Charges de sécurité sociale et de prévoyance',pat),L('421','Personnel, rémunérations dues',0,net),L('431','Sécurité sociale',0,c)]);op(`Paiement du salaire net par virement : ${F(net)} €.`,[L('421','Personnel, rémunérations dues',net),L('512','Banque',0,net)]);op(`Règlement des cotisations à l’URSSAF et aux caisses de retraite : ${F(c)} €.`,[L('431','Sécurité sociale',c),L('512','Banque',0,c)])}],
+['avance','Acompte sur salaire','Avance retenue sur la paie',PE,'acompte avance salaire retenue 425 opposition',(L,T,op)=>()=>{const b=rr(2000,4000,100),sal=r2(b*.22),pat=r2(b*.42),net=r2(b-sal),a=rr(200,600,50);op(`Avance sur salaire versée par virement à un salarié : ${F(a)} €.`,[L('425','Personnel – avances et acomptes',a),L('512','Banque',0,a)]);op(`Livre de paie du mois : brut ${F(b)} €, cotisations salariales ${F(sal)} €, patronales ${F(pat)} €, retenue de l’avance.`,[L('641','Rémunérations du personnel',b),L('645','Charges de sécurité sociale et de prévoyance',pat),L('425','Personnel – avances et acomptes',0,a),L('421','Personnel, rémunérations dues',0,r2(net-a)),L('431','Sécurité sociale',0,r2(sal+pat))])}],
+['incorp','Immobilisation incorporelle','Logiciel, brevet, fournisseur d’immobilisations',IF,'immobilisation incorporelle logiciel brevet licence 205 404 recherche developpement',(L,T,op,X)=>()=>{const m=rr(2000,6000,100),t=T(m);X.st.ded+=t;op(`Acquisition d’un logiciel de gestion : ${F(m)} € HT, à crédit auprès de l’éditeur.`,[L('205','Concessions, brevets, licences, logiciels',m),L('4456','TVA déductible sur immobilisations',t),L('404','Fournisseurs d’immobilisations',0,m+t)]);op(`Règlement de l’éditeur par virement : ${F(m+t)} €.`,[L('404','Fournisseurs d’immobilisations',m+t),L('512','Banque',0,m+t)])}],
+['fraisacq','Immobilisation avec frais d’acquisition','Prix + frais de mise en service',IF,'immobilisation frais acquisition installation mise en service camionnette transport 2182 404',(L,T,op,X)=>()=>{const m=rr(8000,15000,500),f=rr(300,900,50),t=T(m+f);X.st.ded+=t;op(`Acquisition d’une camionnette : ${F(m)} € HT, plus ${F(f)} € HT de frais de mise en route, à crédit.`,[L('2182','Matériel de transport',m+f),L('4456','TVA déductible sur immobilisations',t),L('404','Fournisseurs d’immobilisations',0,r2(m+f+t))])}],
+['titres','Titres de participation','Acquisition avec frais de courtage',IF,'titres participation immobilisations financieres courtage 261',(L,T,op)=>()=>{const p=rr(5000,12000,500),c=rr(100,300,50);op(`Acquisition de titres de participation : ${F(p)} €, plus ${F(c)} € de frais de courtage incorporés au coût, payés par virement.`,[L('261','Titres de participation',p+c),L('512','Banque',0,p+c)])}],
+['prodimmo','Production immobilisée','Immobilisation fabriquée par l’entreprise',IF,'production immobilisee fabriquee pour elle meme 722 cout production',(L,T,op)=>()=>{const c=rr(3000,8000,100);op(`L’entreprise fabrique elle-même un matériel : coût de production ${F(c)} €.`,[L('215','Installations techniques, matériel et outillage',c),L('722','Production immobilisée',0,c)])}],
+['vmp','Valeurs mobilières de placement','Acquisition et cession, gain ou perte',IF,'vmp valeurs mobilieres placement cession plus value moins value 503 767 667',(L,T,op)=>()=>{const p=rr(4000,9000,500),g=rr(-600,900,100)||300,pr=p+g;op(`Acquisition de valeurs mobilières de placement : ${F(p)} €, réglées par virement.`,[L('503','Actions',p),L('512','Banque',0,p)]);op(`Cession de ces VMP pour ${F(pr)} € (virement reçu).`,[L('512','Banque',pr),L('503','Actions',0,p),g>0?L('767','Produits nets sur cessions de VMP',0,g):L('667','Charges nettes sur cessions de VMP',-g)])}],
+['empnew','Emprunt : encaissement et échéance','Nouvel emprunt, première échéance',IF,'emprunt indivis encaissement echeance capital interets 164 661',(L,T,op)=>()=>{const E=rr(10000,25000,1000),c=r2(E/10),i=r2(E*.05/4);op(`Encaissement d’un emprunt bancaire de ${F(E)} € par virement.`,[L('512','Banque',E),L('164','Emprunts auprès des établissements de crédit',0,E)]);op(`Première échéance : capital ${F(c)} €, intérêts ${F(i)} €, prélevés sur le compte.`,[L('164','Emprunts auprès des établissements de crédit',c),L('661','Charges d’intérêts',i),L('512','Banque',0,r2(c+i))])}],
+['subvention','Subvention d’investissement','Octroi, encaissement, reprise annuelle',IF,'subvention investissement equipement 131 777 reprise 441',(L,T,op)=>()=>{const s=rr(4000,10000,500),r=r2(s*.2);op(`Une subvention d’investissement de ${F(s)} € est accordée à l’entreprise.`,[L('441','État – subventions à recevoir',s),L('131','Subventions d’équipement',0,s)]);op(`Encaissement de la subvention par virement.`,[L('512','Banque',s),L('441','État – subventions à recevoir',0,s)]);op(`Reprise annuelle de la subvention au résultat (${F(r)} €, soit 20 %).`,[L('131','Subventions d’équipement',r),L('777','Quote-part des subventions virée au résultat',0,r)])}],
+['devises','Opérations en devises','Achat en USD, gain ou perte de change',DV,'devise devises dollar usd change gain perte 666 766 monnaie etrangere',(L,T,op)=>()=>{const u=rr(5000,12000,500),c1=pick([.9,.92,.94]),c2=pick([.88,.95,.97]),a=r2(u*c1),p=r2(u*c2),f=x=>String(x).replace('.',',');op(`Achat de marchandises à un fournisseur américain : ${F(u)} USD, au cours de 1 USD = ${f(c1)} € (TVA ignorée).`,[L('607','Achats de marchandises',a),L('401','Fournisseurs',0,a)]);op(`Règlement de la facture au cours de 1 USD = ${f(c2)} € : ${F(p)} € virés.`,[L('401','Fournisseurs',a),...(p>a?[L('666','Pertes de change',r2(p-a))]:[]),L('512','Banque',0,p),...(p<a?[L('766','Gains de change',0,r2(a-p))]:[])])}],
+['ecartconv','Écarts de conversion (clôture)','Créance en devises à l’inventaire',DV,'ecart conversion actif passif devise provision perte de change 476 477 1515 6865',(L,T,op,X)=>()=>{const u=rr(5000,10000,500),loss=Math.random()<.6,a=r2(u*.95),b=r2(u*(loss?.9:1)),d=r2(Math.abs(a-b));op(`Vente à un client américain : ${F(u)} USD, au cours de 0,95 € (exportation, sans TVA).`,[L('411','Clients',a),L('707','Ventes de marchandises',0,a)]);if(loss){X.opr(`Inventaire : au cours de clôture de 0,90 €, la créance vaut ${F(b)} € : écart de conversion actif de ${F(d)} €.`,[L('476','Différences de conversion – actif',d),L('411','Clients',0,d)]);op(`Provision pour perte de change à hauteur de l’écart.`,[L('6865','Dotations aux provisions financières',d),L('1515','Provisions pour pertes de change',0,d)])}else X.opr(`Inventaire : au cours de clôture de 1,00 €, la créance vaut ${F(b)} € : écart de conversion passif de ${F(d)} € (gain latent non constaté en résultat).`,[L('411','Clients',d),L('477','Différences de conversion – passif',0,d)])}],
+['stocks','Stocks : variation','Annulation du stock initial, stock final',INV,'stock stocks variation inventaire initial final 31 603',(L,T,op,X)=>{X.ens('31','Marchandises',rr(2000,6000,100));const s0=X.get('31')[2],s1=rr(2000,6000,100)+100;return()=>{op(`Inventaire : annulation du stock initial de marchandises (${F(s0)} €).`,[L('603','Variations des stocks de marchandises',s0),L('31','Marchandises',0,s0)]);op(`Inventaire : constatation du stock final de marchandises (${F(s1)} €).`,[L('31','Marchandises',s1),L('603','Variations des stocks de marchandises',0,s1)])}}],
+['deprstock','Dépréciation des stocks','Valeur probable inférieure au coût',INV,'depreciation stock 397 6817 provision stock',(L,T,op,X)=>{X.ens('31','Marchandises',rr(2000,6000,100));const s=X.get('31')[2];return()=>{const d=r2(s*pick([.1,.15,.2]));op(`Inventaire : les marchandises en stock (coût ${F(s)} €) ont une valeur probable inférieure : dépréciation de ${F(d)} €.`,[L('6817','Dotations aux dépréciations des actifs circulants',d),L('397','Dépréciations des stocks de marchandises',0,d)])}}],
+['deprimmo','Dépréciation d’immobilisation','Valeur actuelle < valeur comptable',INV,'depreciation immobilisation 2918 6816 valeur actuelle',(L,T,op,X)=>{X.ens('218','Matériel de bureau et informatique',X.mat);const m=X.get('218')[2];return()=>{const d=rr(300,900,50);op(`Le matériel de ${F(m)} € a une valeur actuelle inférieure à sa valeur comptable : dépréciation de ${F(d)} €.`,[L('6816','Dotations aux dépréciations des immobilisations corporelles',d),L('2918','Dépréciations des immobilisations corporelles',0,d)])}}],
+['amortder','Amortissement dérogatoire','Économique linéaire vs fiscal dégressif',INV,'amortissement derogatoire degressif lineaire fiscal economique 145 6872 coefficient',(L,T,op,X)=>{X.ens('218','Matériel de bureau et informatique',X.mat);const m=X.get('218')[2];return()=>{const d1=r2(m*.2),d2=r2(m*.35),dd=r2(d2-d1);op(`Dotation aux amortissements économiques (linéaire 20 % sur ${F(m)} €) : ${F(d1)} €.`,[L('6811','Dotations aux amortissements',d1),L('2818','Amortissements du matériel',0,d1)]);op(`Amortissement fiscal dégressif (35 %) : ${F(d2)} €, d’où une dotation dérogatoire de ${F(dd)} €.`,[L('6872','Dotations aux amortissements dérogatoires',dd),L('145','Amortissements dérogatoires',0,dd)])}}],
+['provisions','Provisions pour risques','Litige, constitution et reprise',INV,'provision risques charges litige garantie gros entretien 1511 6815 7815 reprise',(L,T,op)=>()=>{const p=rr(3000,8000,500),r=rr(500,1500,100);op(`Litige avec un client : provision pour litiges de ${F(p)} € constituée.`,[L('6815','Dotations aux provisions d’exploitation',p),L('1511','Provisions pour litiges',0,p)]);op(`Après avis de l’avocat, la provision est ramenée à ${F(p-r)} € : reprise de ${F(r)} €.`,[L('1511','Provisions pour litiges',r),L('7815','Reprises sur provisions d’exploitation',0,r)])}],
+['cca','Charges constatées d’avance','Assurance payée d’avance',INV,'cca charges constatees avance 486 assurance regularisation',(L,T,op,X)=>()=>{const P_=rr(2400,4800,400),c=r2(P_*3/12);op(`Paiement par virement de la prime d’assurance annuelle : ${F(P_)} € (exonérée de TVA).`,[L('616','Primes d’assurances',P_),L('512','Banque',0,P_)]);X.opr(`Inventaire : 3 mois de prime concernent l’exercice suivant : ${F(c)} € de charges constatées d’avance.`,[L('486','Charges constatées d’avance',c),L('616','Primes d’assurances',0,c)])}],
+['pca','Produits constatés d’avance','Loyers perçus d’avance',INV,'pca produits constates avance 487 loyers regularisation',(L,T,op,X)=>()=>{const l=rr(2400,4800,400),c=r2(l*2/12);op(`Encaissement par virement de loyers perçus d’avance : ${F(l)} € (hors TVA).`,[L('512','Banque',l),L('7083','Locations diverses',0,l)]);X.opr(`Inventaire : 2 mois de loyers concernent l’exercice suivant : ${F(c)} € de produits constatés d’avance.`,[L('7083','Locations diverses',c),L('487','Produits constatés d’avance',0,c)])}],
+['cap','Charges à payer','Factures non parvenues, intérêts courus',INV,'charges a payer fnp factures non parvenues interets courus 408 1688 44586',(L,T,op,X)=>()=>{const e=rr(400,1200,50),te=T(e),i=rr(100,300,50);X.opr(`Inventaire : électricité consommée mais non facturée (facture non parvenue) : ${F(e)} € HT.`,[L('606','Achats non stockés de matières et fournitures',e),L('44586','TVA sur factures non parvenues',te),L('408','Fournisseurs – factures non parvenues',0,e+te)]);X.opr(`Inventaire : intérêts courus non échus sur emprunt : ${F(i)} €.`,[L('661','Charges d’intérêts',i),L('1688','Intérêts courus',0,i)])}],
+['par','Produits à recevoir','Facture à établir',INV,'produits a recevoir far factures a etablir 418 44587 regularisation',(L,T,op,X)=>()=>{const v=rr(1000,3000,100),t=T(v);X.opr(`Inventaire : prestation réalisée non encore facturée (facture à établir) : ${F(v)} € HT.`,[L('418','Clients – produits non encore facturés',v+t),L('706','Prestations de services',0,v),L('44587','TVA sur factures à établir',0,t)])}],
+['cession','Cession d’immobilisation','Amortissement complémentaire, plus ou moins-value',INV,'cession immobilisation vente materiel plus value moins value 775 675 sortie actif',(L,T,op,X)=>{X.ens('218','Matériel de bureau et informatique',X.mat);const m=X.get('218')[2],am=r2(m*.4);X.ens('2818','Amortissements du matériel',-am);const am2=-X.get('2818')[2];return()=>{const c=r2(m*.2*3/12),tot=r2(am2+c),vnc=r2(m-tot),pr=Math.max(500,rr(vnc*.7,vnc*1.3,100)),t=T(pr);X.st.col+=t;op(`Cession du matériel (valeur d’origine ${F(m)} €, amorti de ${F(am2)} € à l’ouverture) : dotation complémentaire de 3 mois, ${F(c)} €.`,[L('6811','Dotations aux amortissements',c),L('2818','Amortissements du matériel',0,c)]);op(`Le matériel est vendu ${F(pr)} € HT, encaissé par virement TTC.`,[L('512','Banque',r2(pr+t)),L('775','Produits des cessions d’éléments d’actif',0,pr),L('4457','TVA collectée',0,t)]);op(`Sortie du matériel cédé de l’actif.`,[L('2818','Amortissements du matériel',tot),L('675','Valeurs comptables des éléments d’actif cédés',vnc),L('218','Matériel de bureau et informatique',0,m)])}}],
+['augcap','Augmentation de capital','Numéraire avec prime d’émission',CP,'augmentation capital numeraire prime emission actions 1041 101',(L,T,op)=>()=>{const n=rr(200,600,50),p=rr(2,6,1),vn=10;op(`Augmentation de capital en numéraire : ${n.toLocaleString('fr-FR')} actions de ${vn} € de nominal, prime d’émission de ${p} € par action, libérées par virement.`,[L('512','Banque',n*(vn+p)),L('101','Capital social',0,n*vn),L('1041','Primes d’émission',0,n*p)])}],
+['affect','Affectation du résultat','Réserve légale, dividendes, report à nouveau',CP,'affectation resultat dividendes reserve legale report a nouveau 1061 457 110 assemblee generale',(L,T,op,X)=>{const R=rr(8000,15000,500);X.P.push(['120','Résultat de l’exercice précédent (bénéfice)',R]);return()=>{const lg=r2(R*.05),dv=r2(R*.6),ran=r2(R-lg-dv);op(`L’assemblée générale affecte le bénéfice de ${F(R)} € : 5 % en réserve légale, ${F(dv)} € de dividendes, le solde en report à nouveau.`,[L('120','Résultat de l’exercice précédent',R),L('1061','Réserve légale',0,lg),L('457','Associés – dividendes à payer',0,dv),L('110','Report à nouveau',0,ran)]);op(`Paiement des dividendes aux associés par virement : ${F(dv)} €.`,[L('457','Associés – dividendes à payer',dv),L('512','Banque',0,dv)])}}],
+['cc','Compte courant d’associé','Avance et remboursement partiel',CP,'compte courant associe avance 455 remboursement',(L,T,op)=>()=>{const a=rr(3000,8000,500),r=rr(1000,2500,500);op(`Un associé avance ${F(a)} € à la société par virement (compte courant d’associé).`,[L('512','Banque',a),L('455','Associés – comptes courants',0,a)]);op(`Remboursement partiel de ${F(r)} € à l’associé par virement.`,[L('455','Associés – comptes courants',r),L('512','Banque',0,r)])}],
+['cloture','Écritures de clôture','Solde des charges et produits, résultat',CL,'cloture resultat solde comptes gestion 120 129 determination du resultat',null],
+['reouverture','Réouverture : contre-passation','Extourne des régularisations',CL,'reouverture contre passation extourne regularisation cca pca ecart conversion',null]];
+const NOT=[...BASE,...EXT];
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function chipsInit(){
+  const sel=new Set(ST_().notions||[]),q=norm($('nq').value||'').split(/\s+/).filter(Boolean);
+  $('selbar').innerHTML=sel.size?`<b style="margin-right:6px">${sel.size} notion${sel.size>1?'s':''} :</b>`+NOT.filter(n=>sel.has(n[0])).map(n=>`<button class="pill" data-k="${n[0]}">${n[1]}</button>`).join('')+`<button class="ghost" style="padding:3px 10px;font-size:12px;margin-left:6px" id="selClr">Tout effacer</button>`:'Aucune notion choisie : clique sur les cartes ou cherche ci-dessus.';
+  const cats=[...new Set(NOT.map(n=>n[3]))];let h='';
+  cats.forEach(c=>{const l=NOT.filter(n=>n[3]===c&&q.every(w=>norm(n[1]+' '+n[2]+' '+n[3]+' '+n[4]).includes(w)));if(l.length)h+=`<div class="cat">${c}</div><div class="chips">`+l.map(n=>`<button class="chip ${sel.has(n[0])?'on':''}" data-k="${n[0]}"><b>${n[1]}</b><span>${n[2]}</span></button>`).join('')+'</div>'});
+  $('chips').innerHTML=h||'<p class="nores">Aucune notion trouvée. Essaie un autre mot (ex. « escompte », « devises », « paie »).</p>';
+}
+function toggleNot(k){const s=new Set(ST_().notions||[]);s.has(k)?s.delete(k):s.add(k);ST_().notions=[...s];save();chipsInit()}
+$('notions').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)return toggleNot(b.dataset.k);if(e.target.id==='selClr'){ST_().notions=[];save();chipsInit()}});
+$('nq').oninput=chipsInit;
+
+function genCustom(S){
+  S=new Set(S);if(S.has('reouverture'))S.add('cca');
+  const {T,L,no,op,ops,ent,st}=ctx(),co=pick(['Atelier Lumière','Maison Delmas','Cycles Rivoire','Papeterie du Centre','Éditions Lacroix','Boulangerie Martin']),TV='TVA déductible sur autres biens et services';
+  const sale0=S.has('ventes')||S.has('douteux')||S.has('tva'),buy0=S.has('ventes')||S.has('tva')||S.has('dettes');
+  const mat=rr(4000,9000,500),A=[['512','Banque',rr(20000,28000,500)+2500*S.size]],P=[];let cli=0,four=0,buy=null,sale=null;
+  if(S.has('immo'))A.push(['218','Matériel de bureau et informatique',mat]);
+  if(sale0){cli=rr(2000,6000,500);A.push(['411','Clients',cli])}
+  if(S.has('dettes')){four=rr(1000,2500,500);P.push(['401','Fournisseurs',four])}
+  if(S.has('emprunt'))P.push(['164','Emprunts auprès des établissements de crédit',rr(3000,8000,500)]);
+  const X={A,P,mat,st,opr:(t,l,d)=>{op(t,l,d);st.reg.push(...l)},ens:(n,l,m)=>{if(!A.some(x=>x[0]===n))A.push([n,l,m])},get:n=>A.find(x=>x[0]===n)},runs=EXT.filter(n=>S.has(n[0])&&n[5]).map(n=>n[5](L,T,op,X));
+  P.unshift(['101','Capital',A.reduce((s,x)=>s+x[2],0)-P.reduce((s,x)=>s+x[2],0)]);A.sort((a,b)=>a[0]-b[0]);
+  if(S.has('capital')){const m=rr(3000,10000,500);op(`Les associés apportent ${F(m)} € en numéraire, versés sur le compte bancaire.`,[L('512','Banque',m),L('101','Capital social',0,m)])}
+  if(buy0){const a=rr(2000,6000,100),ta=T(a);buy={a,ta};st.ded+=ta;op(`Achat de marchandises à crédit auprès de Duval : ${F(a)} € HT (facture n° ${no('F')}).`,[L('607','Achats de marchandises',a),L('4456',TV,ta),L('401','Fournisseurs',0,a+ta)])}
+  if(sale0){const v=rr(4000,9000,100),tv=T(v);sale={v,tv};st.col+=tv;op(`Vente de marchandises à crédit au client Garnier : ${F(v)} € HT (facture n° ${no('V')}).`,[L('411','Clients',v+tv),L('707','Ventes de marchandises',0,v),L('4457','TVA collectée',0,tv)]);
+    if(S.has('ventes'))op(`Le client Dumas règle par virement sa créance d’ouverture : ${F(cli)} €.`,[L('512','Banque',cli),L('411','Clients',0,cli)])}
+  if(S.has('frais'))[['613','Locations','Loyer du local',800,1500],['626','Services extérieurs : téléphone','Facture de téléphone',300,900],['606','Achats non stockés de fournitures','Achat de fournitures de bureau',200,700]].sort(()=>Math.random()-.5).slice(0,2).forEach(([c,l,t,a,b])=>{const m=rr(a,b,50),x=T(m);st.ded+=x;op(`${t} : ${F(m)} € HT, réglé par virement.`,[L(c,l,m),L('4456',TV,x),L('512','Banque',0,m+x)])});
+  if(S.has('immo')){const m=rr(1500,4000,100),x=T(m);st.ded+=x;op(`Achat de matériel informatique réglé par virement : ${F(m)} € HT.`,[L('218','Matériel de bureau et informatique',m),L('4456','TVA déductible sur immobilisations',x),L('512','Banque',0,m+x)])}
+  if(S.has('salaires')){const b=rr(2000,4000,100),sal=r2(b*.22),pat=r2(b*.42),net=r2(b-sal);op(`Salaires du mois : brut ${F(b)} €, cotisations salariales ${F(sal)} €, cotisations patronales ${F(pat)} €.`,[L('641','Rémunérations du personnel',b),L('645','Charges de sécurité sociale et de prévoyance',pat),L('421','Personnel, rémunérations dues',0,net),L('431','Sécurité sociale',0,r2(sal+pat))]);op(`Paiement par virement du salaire net : ${F(net)} €.`,[L('421','Personnel, rémunérations dues',net),L('512','Banque',0,net)])}
+  if(S.has('emprunt')){const e=rr(1000,2000,100),i=rr(100,400,50);op(`Échéance de l’emprunt réglée par virement : capital ${F(e)} €, intérêts ${F(i)} €.`,[L('164','Emprunts auprès des établissements de crédit',e),L('661','Charges d’intérêts',i),L('512','Banque',0,e+i)])}
+  if(S.has('dettes')){op(`Règlement par virement de la dette d’ouverture envers les fournisseurs : ${F(four)} €.`,[L('401','Fournisseurs',four),L('512','Banque',0,four)]);
+    const r=rr(200,600,100),tr=T(r);st.ded-=tr;op(`Avoir reçu de Duval pour marchandises défectueuses : ${F(r)} € HT.`,[L('401','Fournisseurs',r+tr),L('609','Rabais, remises et ristournes obtenus',0,r),L('4456',TV,0,tr)])}
+  let lost=false;
+  if(S.has('douteux')){const {v,tv}=sale,ttc=r2(v+tv),rate=pick([.5,.6,.8]),dep=r2(v*rate);
+    op(`Le client Garnier est en liquidation : sa créance de ${F(ttc)} € TTC est classée en client douteux.`,[L('416','Clients douteux ou litigieux',ttc),L('411','Clients',0,ttc)]);
+    op(`Le risque de non-recouvrement est estimé à ${Math.round(rate*100)} % de la créance HT : dépréciation de ${F(dep)} €.`,[L('6817','Dotations aux dépréciations des actifs circulants',dep),L('491','Dépréciations des comptes de clients',0,dep)]);
+    if(Math.random()<.5){lost=true;st.col-=tv;op(`La créance est finalement jugée irrécouvrable : la perte est constatée (TVA régularisée).`,[L('654','Pertes sur créances irrécouvrables',v),L('4457','TVA collectée',tv),L('416','Clients douteux ou litigieux',0,ttc)]);op(`Reprise de la dépréciation devenue sans objet.`,[L('491','Dépréciations des comptes de clients',dep),L('7817','Reprises sur dépréciations des actifs circulants',0,dep)])}}
+  runs.forEach(f=>f());
+  if(S.has('immo')){const d=r2(mat*.2);op(`Dotation aux amortissements du matériel détenu à l’ouverture (valeur d’origine ${F(mat)} €, linéaire 20 %, année pleine).`,[L('6811','Dotations aux amortissements',d),L('2818','Amortissements du matériel',0,d)],'30/03')}
+  const col=r2(st.col),ded=r2(st.ded);
+  if(S.has('tva'))op(`Liquidation de la TVA du mois (collectée ${F(col)} €, déductible ${F(ded)} €).`,[L('4457','TVA collectée',col),L('4456','TVA déductible',0,ded),col>=ded?L('44551','TVA à décaisser',0,r2(col-ded)):L('44567','Crédit de TVA à reporter',r2(ded-col))],'31/03');
+  if(S.has('cloture')){const net={},lab={};ent.forEach(x=>x.lines.forEach(l=>{net[l.c]=r2((net[l.c]||0)+l.d-l.cr);lab[l.c]=l.l}));const ls=[];let res=0;Object.keys(net).filter(c=>/^[67]/.test(c)).sort().forEach(c=>{const v=net[c];if(!v)return;res=r2(res-v);ls.push(v>0?L(c,lab[c],0,v):L(c,lab[c],-v))});ls.push(res>=0?L('120','Résultat de l’exercice (bénéfice)',0,res):L('129','Résultat de l’exercice (perte)',-res));op('Clôture : solde des comptes de charges et de produits et détermination du résultat de l’exercice.',ls,'31/03')}
+  if(S.has('reouverture')&&st.reg.length)op('Réouverture : contre-passation des écritures de régularisation (charges et produits constatés d’avance, charges à payer, produits à recevoir, écarts de conversion).',st.reg.map(l=>L(l.c,l.l,l.cr,l.d)),'01/04');
+  const q=['Établir le bilan d’ouverture.','Enregistrer les opérations au journal.','Reporter au grand livre et dresser la balance.'];
+  if(S.has('tva'))q.push('Calculer la TVA à décaisser (ou le crédit de TVA).');
+  if(S.has('douteux'))q.push(lost?'Justifier le classement en client douteux, la dépréciation puis la perte.':'Justifier le classement en client douteux et le calcul de la dépréciation.');
+  if(S.has('immo'))q.push('Justifier la dotation aux amortissements.');
+  if(S.has('salaires'))q.push('Retrouver le salaire net à partir du brut et des cotisations.');
+  q.push('Établir le compte de résultat et le bilan de clôture.');
+  return {id:rr(1000,9999,1),co,lvl:'À la carte',tva:ST_().tva||20,A,P,ops,ent,q,notions:NOT.filter(n=>S.has(n[0])).map(n=>n[1]).join(', ')};
+}
+let curLv=0,cur=null;
+function lvSet(l){curLv=l;document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));$('lvd').textContent=LVD[l];$('notions').hidden=l!==3;if(l===3){chipsInit();$('enBox').hidden=$('enAct').hidden=true}else genShow()}
+function genShow(){if(curLv===3){const s=ST_().notions||[];if(!s.length)return say('Choisis au moins une notion');cur=genCustom(new Set(s))}else cur=gen(curLv);$('enBox').innerHTML=enHTML(cur);$('enBox').hidden=false;$('enAct').hidden=false}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)lvSet(+b.dataset.l)};
+$('genBtn').onclick=genShow;lvSet(0);
+$('enFill').onclick=()=>{if(!cur||!confirm('Remplacer ton bilan initial actuel par celui de l’énoncé ?'))return;const mk=a=>a.map(([c,l,m])=>{const p=blankPoste();p.compte=c;p.libelle=l;p.montant=numStr(m);return p});state.bilanInitial.actif=mk(cur.A);state.bilanInitial.passif=mk(cur.P);renderTwoCol('bilanInitial');save();say('Bilan d’ouverture pré-rempli dans l’exercice')};
+function gbUpdate(){$('gBanner').style.display=state.pin?'none':'flex'}
+/* --- énoncé épinglé : mini / flottant / écran partagé --- */
+function pinSet(m,e){
+  if(e)state.pin={mode:m,e,pos:state.pin&&state.pin.pos};else if(state.pin)state.pin.mode=m;
+  const p=$('pin'),has=!!state.pin;$('pinBtn').hidden=!has;if(!has)return;
+  p.hidden=state.pin.mode==='off';p.className='pin '+(state.pin.mode==='off'?'':state.pin.mode);
+  document.body.classList.toggle('split',state.pin.mode==='split');
+  gbUpdate();applyPos();$('pinT').textContent=`📄 Énoncé n° ${state.pin.e.id} · ${state.pin.e.lvl}`;$('pinB').innerHTML=enHTML(state.pin.e);save();
+}
+function applyPos(){const p=$('pin'),pp=state.pin&&state.pin.pos,m=state.pin&&state.pin.mode;if(!pp||m==='split'||m==='off'){p.style.left=p.style.top=p.style.right=p.style.bottom='';return}
+  const x=Math.max(0,Math.min(pp.x,innerWidth-Math.min(p.offsetWidth,innerWidth))),y=Math.max(0,Math.min(pp.y,innerHeight-Math.min(p.offsetHeight,innerHeight)));
+  p.style.left=x+'px';p.style.top=y+'px';p.style.right=p.style.bottom='auto'}
+let pinMoved=false;
+(()=>{const p=$('pin');let d=null;
+  p.addEventListener('pointerdown',e=>{const m=state.pin&&state.pin.mode;if(m!=='float'&&m!=='mini')return;if(e.target.closest('button')||(m==='float'&&!e.target.closest('.pin-h')))return;const r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY};pinMoved=false;p.setPointerCapture(e.pointerId)});
+  p.addEventListener('pointermove',e=>{if(!d)return;if(!pinMoved&&Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<5)return;pinMoved=true;p.classList.add('drag');state.pin.pos={x:e.clientX-d.dx,y:e.clientY-d.dy};applyPos()});
+  p.addEventListener('pointerup',()=>{if(!d)return;d=null;p.classList.remove('drag');if(pinMoved)save();setTimeout(()=>pinMoved=false,50)});
+  addEventListener('resize',applyPos)})();
+$('enFloat').onclick=()=>cur&&pinSet('float',cur);$('enSplit').onclick=()=>cur&&pinSet('split',cur);
+$('pin').querySelector('.pin-h span').onclick=e=>{const b=e.target.closest('button');if(b)pinSet(b.dataset.m)};
+$('pin').onclick=e=>{if(!pinMoved&&state.pin&&state.pin.mode==='mini'&&!e.target.closest('button'))pinSet('float')};
+$('pinBtn').onclick=()=>pinSet(state.pin&&state.pin.mode==='off'?'float':'mini');
+/* --- paramètres --- */
+const ACC=['#6B4A2B','#2F5D8A','#3C6B31','#8A2F45','#4B3F72'];
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false};
+function lighten(h,a){const n=parseInt(h.slice(1),16);return '#'+[n>>16,(n>>8)&255,n&255].map(x=>Math.round(x+(255-x)*a).toString(16).padStart(2,'0')).join('')}
+function applySet(){const s=ST_(),R=document.documentElement,dk=s.theme==='dark'||(s.theme==='auto'&&mq.matches);R.classList.toggle('dark',dk);R.style.setProperty('--accent',dk?lighten(s.accent,.35):s.accent);R.style.setProperty('--zoom',s.zoom/100);$('stepNote').style.display=s.tips?'':'none';$('themeBtn').textContent=dk?'☀️':'🌙'}
+mq.addEventListener&&mq.addEventListener('change',applySet);
+$('themeBtn').onclick=()=>{ST_().theme=document.documentElement.classList.contains('dark')?'light':'dark';applySet();setInit();save()};
+$('sTheme').onchange=e=>{ST_().theme=e.target.value;applySet();save()};
+function setInit(){const s=ST_();$('sName').value=s.name;$('sTheme').value=s.theme;$('sZoom').value=s.zoom;$('sTva').value=String(s.tva);$('sTips').checked=s.tips;$('sAcc').innerHTML=ACC.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===s.accent?'on':''}"></button>`).join('')}
+$('sName').oninput=e=>{ST_().name=e.target.value;save()};$('sZoom').onchange=e=>{ST_().zoom=+e.target.value;applySet();save()};$('sTva').onchange=e=>{ST_().tva=+e.target.value;save();say('Appliqué aux prochains énoncés')};$('sTips').onchange=e=>{ST_().tips=e.target.checked;applySet();save()};
+$('sAcc').onclick=e=>{const b=e.target.closest('button');if(b){ST_().accent=b.dataset.c;applySet();setInit();save()}};
+$('sExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({state,activeStepIdx})],{type:'application/json'}));a.download='comptalab-sauvegarde.json';a.click()};
+$('sImpB').onclick=()=>$('sImp').click();
+$('sImp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.state)throw 0;localStorage.setItem(STORAGE_KEY,JSON.stringify(j));location.reload()}catch(x){say('Fichier de sauvegarde invalide')}};
+$('sDel').onclick=()=>{if(confirm('Effacer toutes tes données (exercice, notes, réglages) ?')){localStorage.removeItem(STORAGE_KEY);location.reload()}};
+/* --- avis par e-mail --- */
+const fbText=()=>`${$('fbMsg').value.trim()}\n\n— ${$('fbName').value||'Anonyme'}${$('fbMail').value?' ('+$('fbMail').value+')':''}`;
+$('fbSend').onclick=()=>{if(!$('fbMsg').value.trim())return say('Écris ton message d’abord');location.href=`mailto:dialhite.ismail117@gmail.com?subject=${encodeURIComponent('[ComptaLAB] '+$('fbType').value)}&body=${encodeURIComponent(fbText())}`};
+$('fbCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(fbText()).then(()=>say('Message copié'))};
+applySet();pinSet(state.pin?state.pin.mode:'off');showView('home');
 </script>
 </body>
 </html>
