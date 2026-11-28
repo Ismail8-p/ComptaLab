@@ -316,6 +316,9 @@
   .pill{display:inline-flex;gap:6px;background:var(--accent);color:#fff;border-radius:16px;padding:4px 11px;font:600 13px Arial,sans-serif;margin:2px;cursor:pointer;border:0}
   .pill:after{content:"×";opacity:.8}
   .nores{font:14px Arial,sans-serif;color:var(--ink-soft);padding:10px 0}
+  #calcTip{position:fixed;z-index:80;display:none;background:var(--ink);color:var(--paper);font:600 13px Arial,sans-serif;padding:5px 10px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.3);pointer-events:none}
+  .calcerr{outline:2px solid #C0392B;outline-offset:1px}
+  .calchint{font:13px Arial,sans-serif;color:var(--ink-soft);margin:0 0 14px} .calchint code{background:var(--paper-4);padding:1px 6px;border-radius:4px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -372,7 +375,7 @@
 
 <aside class="pin" id="pin" hidden><div class="pin-h"><b id="pinT">📄 Énoncé</b><span><button data-m="mini" title="Réduire">▁</button><button data-m="float" title="Fenêtre flottante">⧉</button><button data-m="split" title="Écran partagé">◧</button><button data-m="off" title="Masquer">✕</button></span></div><div class="pin-b" id="pinB"></div></aside>
 
-<div class="wrap" id="v-exo" style="display:none"><div class="gbanner" id="gBanner">🎲 Pas d’énoncé sous la main ? <button class="primary" data-go="gen">Générer un énoncé</button></div>
+<div class="wrap" id="v-exo" style="display:none"><div class="calchint">🧮 Calcul dans les cases, comme sur Excel : tape par exemple <code>=300*20%</code> ou <code>=(20/100)*300</code> puis Entrée.</div><div class="gbanner" id="gBanner">🎲 Pas d’énoncé sous la main ? <button class="primary" data-go="gen">Générer un énoncé</button></div>
 
   <header>
     <div>
@@ -1572,6 +1575,31 @@ $('sDel').onclick=()=>{if(confirm('Effacer toutes tes données (exercice, notes,
 const fbText=()=>`${$('fbMsg').value.trim()}\n\n— ${$('fbName').value||'Anonyme'}${$('fbMail').value?' ('+$('fbMail').value+')':''}`;
 $('fbSend').onclick=()=>{if(!$('fbMsg').value.trim())return say('Écris ton message d’abord');location.href=`mailto:dialhite.ismail117@gmail.com?subject=${encodeURIComponent('[ComptaLAB] '+$('fbType').value)}&body=${encodeURIComponent(fbText())}`};
 $('fbCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(fbText()).then(()=>say('Message copié'))};
+/* --- calcul dans les cases (type Excel) --- */
+function calc(src){
+  let s=String(src).replace(/^\s*=/,'').replace(/[\s\u00a0€]/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/,/g,'.'),i=0;
+  const fail=()=>{throw 0},peek=()=>s[i];
+  function prim(){const c=peek();
+    if(c==='('){i++;const v=expr();if(peek()!==')')fail();i++;return v}
+    const f=/^[A-Za-zÉé]+/.exec(s.slice(i));
+    if(f){const n=f[0].toUpperCase();i+=f[0].length;if(peek()!=='(')fail();i++;const a=[expr()];while(peek()===';'){i++;a.push(expr())}if(peek()!==')')fail();i++;
+      if(n==='ROUND'||n==='ARRONDI'){const d=Math.pow(10,a[1]||0);return Math.round(a[0]*d)/d}
+      if(n==='SUM'||n==='SOMME')return a.reduce((x,y)=>x+y,0);fail()}
+    const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));if(!m)fail();i+=m[0].length;return parseFloat(m[0])}
+  const post=()=>{let v=prim();while(peek()==='%'){i++;v/=100}return v},
+    un=()=>peek()==='-'?(i++,-un()):peek()==='+'?(i++,un()):post(),
+    pow=()=>{const b=un();return peek()==='^'?(i++,Math.pow(b,pow())):b},
+    term=()=>{let v=pow();while(peek()==='*'||peek()==='/'){const o=s[i++],r=pow();if(o==='/'){if(!r)fail();v/=r}else v*=r}return v},
+    expr=()=>{let v=term();while(peek()==='+'||peek()==='-'){const o=s[i++],r=term();v=o==='+'?v+r:v-r}return v};
+  const v=expr();if(i!==s.length||!isFinite(v))fail();return Math.round(v*100)/100}
+const calcTip=document.createElement('div');calcTip.id='calcTip';document.body.appendChild(calcTip);
+const isCell=el=>!!el&&(el.isContentEditable||(el.getAttribute&&el.getAttribute('contenteditable')==='true')||el.id==='tvaDeclMontant'),cval=el=>el.tagName==='INPUT'?el.value:el.textContent,isF=v=>/^\s*=/.test(v);
+function commitCalc(el){const v=cval(el);if(!isF(v))return;let r;try{r=calc(v)}catch(e){el.classList.add('calcerr');say('Formule invalide : '+v.trim());return}
+  el.classList.remove('calcerr');const out=numStr(r);if(el.tagName==='INPUT')el.value=out;else el.textContent=out;el.dispatchEvent(new Event('input',{bubbles:true}));calcTip.style.display='none'}
+document.addEventListener('input',e=>{const el=e.target;if(!isCell(el))return;const v=cval(el);if(!isF(v)){calcTip.style.display='none';el.classList.remove('calcerr');return}
+  try{calcTip.textContent='= '+F(calc(v))+'   ↵ Entrée'}catch(x){calcTip.textContent='= …'}const b=el.getBoundingClientRect();calcTip.style.cssText=`display:block;left:${Math.max(6,b.left)}px;top:${b.bottom+4}px`},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&isCell(e.target)&&isF(cval(e.target))){commitCalc(e.target);e.preventDefault()}},true);
+document.addEventListener('focusout',e=>{if(isCell(e.target))commitCalc(e.target)},true);
 applySet();pinSet(state.pin?state.pin.mode:'off');showView('home');
 </script>
 </body>
